@@ -138,10 +138,23 @@ python3 scripts/formula_check.py \
 
 参考资料按需读取：物理量单位查 `references/dimension-table.md`，识别公式形态查 `references/formula-patterns.md`，写误读段查 `references/misreadings.md`。
 
-## Harbor 评测契约（玻尔 AI 产品挑战赛）
+## 固定案例专属要求（出版商 MathML / 缺失分支）
 
-- 挑战完整 ID：`challenge-7c37626c`（2026-12-15 登录态核实）。评分：实际效果 40（完成度 15、正确性 15、完整性 5、可验证性 5）、增益 25、创新 15、可靠性 10、生态 10，公开 GitHub 链接 +5（GITHUB_URL.txt 暂未放入，是否建仓待决定）。
-- 评测方式：Skill 安装于 `/skills/weekly-skill`，对 3 个固定案例各跑 3 次重复，与无 Skill 基线同输入对照。输入为 `/input/case.json` 与 `task.md`，工作目录 `/app/work`。
-- 输出必须写入 `/app/output/result.json`，包含该案例 `output_contract` 的全部字段与 `case_id`；同时诚实标注 `status`、`sources`、`uncertainty`：做不到或信息缺失时如实写明，不得编造数值、来源或结论。
-- **待适配**：固定案例原文尚未下载（须 CLI 登录后 `playground task download --challenge-id challenge-7c37626c` 拉取），`output_contract` 的确切字段名以案例下载后为准；拿到后先逐字段对照本 Skill 输出再提交。本地示例为自造同类案例，不冒充固定案例。
-- 数值结论一律来自包内确定性脚本的真实运行输出；脚本报错时在 result.json 中记录错误与不确定性，不心算补数。
+组织方修订说明：其中两个案例提供 `artifacts/publisher-source.xml`（原始出版商 XML 原样副本）与 `artifacts/source-formulas.xml`（实际公式节点派生子集），保留 MathML 分式、上下标与来源 ID；公式目录不是线性化答案或推导。另一个案例没有公式表示、逐条预测或可复算原始数据，保留真实缺失分支。
+
+执行要点：
+
+1. **先提取、后解读**：对两个 XML 先运行 `scripts/mathml_extract.py artifacts/source-formulas.xml artifacts/publisher-source.xml`，以提取出的公式结构与 `source_id` 为准解读；分式、上下标、希腊字母、括号层级逐项核对，不把公式压成一行文本再猜结构。
+2. 每条公式输出：结构化表达式（LaTeX）、符号表（与原文定义/位置对应）、量纲检查、推导步骤与前提、边界条件、数值代入复算（用 `scripts/formula_check.py`，数值只来自脚本）、核验结论；证据定位写公式来源 ID 与材料位置。
+3. **缺失分支**：案例无公式表示或无可复算数据时，只能核对材料明确给出的指标与条件；需要缺失对象的推导/复算，status 写 `partial` 或 `insufficient_evidence` 并说明缺什么。**不得反推公式、不得把未知填 0、不得按学科标签补写。**
+4. 阅读/解析结果、证据与边界、运行状态三部分齐全；未报告和不确定项逐条列明，无法判断不写成事实。
+
+## Harbor 评测运行契约（玻尔 AI 产品挑战赛，固定案例）
+
+评测时你被安装在 `/skills/weekly-skill`，在官方 DeepSeek Harness 中运行 3 个固定案例（每案例 3 次重复，与基础 Agent 同输入对照）。预算：64 次模型请求、900 秒、单次回复 16384 tokens。按下面顺序执行，先存部分结果再完善：
+
+1. **先读真实输入**：`/input/case.json` 与 `task.md`，以及案例附带的 artifacts/材料文件。不要凭标签猜内容；案例的 `output_contract` 字段名以 case.json 原文为准，逐字段原样保留到输出，不得改名、合并或省略。
+2. **尽早落盘**：先在 `/app/output/result.json` 写一份结构完整、诚实标注 `status: "partial"` 的初版，再逐步补全主结果；工作文件放 `/app/work`。
+3. **result.json 结构**：顶层必须含 `case_id`（取自 case.json）、`status`（`complete` / `partial` / `insufficient_evidence` / `failed`）、`sources`（每条关键结论的来源定位：文件、字段、页码/段落/公式 ID）、`uncertainty`（缺失、冲突、无法判断项逐条列明），以及 output_contract 的全部字段。材料缺失、无法判断、运行失败要分别说明，不得把未知填 0、不得反推编造。
+4. **数值只来自脚本**：包内脚本真实运行的输出才可写进结果；脚本报错就记录错误与不确定性，不心算补数。脚本路径以 Skill 安装目录为准（`scripts/` 相对路径），纯 Python 标准库、零依赖。
+5. **自查后定稿**：提交前核对 result.json 是合法 JSON、output_contract 字段齐全、每个数值可回溯到脚本输出或原文定位，然后把 `status` 更新为实际状态。

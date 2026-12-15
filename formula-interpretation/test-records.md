@@ -382,3 +382,7 @@ find . -type d \( -name .git -o -name __pycache__ \) -prune -o -type f -printf '
 ```
 
 统计结果为 `90834` 字节（约 `0.0908` MB，按 1 MB = 1,000,000 字节），低于 1 MB。包内文件须为 UTF-8 纯文本。
+
+## 2026-12-15 固定案例适配试跑（等价输入，非固定案例原文）
+按出版商 MathML 案例形态构造 source-formulas.xml 等价输入试跑 `scripts/mathml_extract.py`：提取 1 条公式，source_id=eq-3，latex_like={E}_{k}=\frac{{p}^{2}}{2m}，结构计数含 mfrac/msub/msup；无公式文件返回空列表（缺失分支走 partial/insufficient_evidence，不反推不填 0）。
+unittest：30/30 全过（新增 test_mathml_extract.py 2 项）。

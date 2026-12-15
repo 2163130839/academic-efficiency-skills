@@ -35,3 +35,7 @@ python3 scripts/screen.py --input examples/case3-single-cell-methods/records.bib
 ## 包体统计
 
 包体大小：87413 bytes，共 17 个文件。统计范围为当前目录及子目录中的全部普通文件，包含本运行记录；排除 `.git`、`__pycache__`、`.pyc`、`.pyo` 和写入 `/tmp` 的 CLI 输出。缓存清理后统计。
+
+## 2026-12-15 固定案例适配试跑（等价输入，非固定案例原文）
+按候选池含重复/版本变体/缺失元数据的案例形态，用 examples/case1 等价候选池试跑 `scripts/screen.py`：输入 10 条，去重合并 1 条（DOI 匹配，保留 merged_ids），排除 5 条，候选 4 条（A1/B2/C1），计数对平 10=1+5+4，覆盖审计完整。
+unittest：10/10 全过。

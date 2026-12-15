@@ -181,3 +181,10 @@ predicted_optimum= {'point': {'ph': 7.191011, 'temperature_C': 36.771576, 'subst
 文件数：12（含本文件生成前的统计口径，见下注）；总大小约 76084 字节，远低于 1MB 上限；全部为 UTF-8 纯文本，无二进制。
 
 注：本表在 test-records.md 写入前统计，写入后总大小以汇报中的复测值为准。
+
+## 2026-12-15 固定案例适配试跑（等价输入，非固定案例原文）
+固定案例输入在评测时以 /input/case.json 注入，下载包只有题目说明。按组织方修订（有限参数域、资源/价格/预订合同、3 个带版本候选方案、真实算术校验）构造等价输入试跑 `scripts/plan_check.py`：
+- A-conservative（70°C, 2 bar）：feasible，重算成本 1070 CNY
+- B-balanced（80°C, 3 bar，claimed 1380）：feasible，重算 1380 CNY 一致
+- C-aggressive（115°C, 5 bar）：不可行，正确报 safety 约束违反（temperature+10*pressure<=150），成本 1760 CNY
+unittest：20/20 全过（新增 test_plan_check.py 4 项）。

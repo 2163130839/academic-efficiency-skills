@@ -117,10 +117,24 @@ python3 scripts/optimize.py --input in.json --format both
 - `examples/`：三个自造同类案例（材料合成/电解液配比/酶反应），含可直接运行的输入 JSON
 - `tests/` 与 `test-records.md`：数值正确性验证（LHS 分层、点数公式、约束过滤、已知二次函数最优找回、EI 非负）
 
-## Harbor 评测契约（玻尔 AI 产品挑战赛）
+## 固定案例专属要求（bounded_parameter_optimization）
 
-- 挑战完整 ID：`challenge-ec02b694`（2026-12-15 登录态核实）。评分：实际效果 40（完成度 15、正确性 15、完整性 5、可验证性 5）、增益 25、创新 15、可靠性 10、生态 10，公开 GitHub 链接 +5（GITHUB_URL.txt 暂未放入，是否建仓待决定）。
-- 评测方式：Skill 安装于 `/skills/weekly-skill`，对 3 个固定案例各跑 3 次重复，与无 Skill 基线同输入对照。输入为 `/input/case.json` 与 `task.md`，工作目录 `/app/work`。
-- 输出必须写入 `/app/output/result.json`，包含该案例 `output_contract` 的全部字段与 `case_id`；同时诚实标注 `status`、`sources`、`uncertainty`：做不到或信息缺失时如实写明，不得编造数值、来源或结论。
-- **待适配**：固定案例原文尚未下载（须 CLI 登录后 `playground task download --challenge-id challenge-ec02b694` 拉取），`output_contract` 的确切字段名以案例下载后为准；拿到后先逐字段对照本 Skill 输出再提交。本地示例为自造同类案例，不冒充固定案例。
-- 数值结论一律来自包内确定性脚本的真实运行输出；脚本报错时在 result.json 中记录错误与不确定性，不心算补数。
+组织方修订说明：案例来自真实科学来源，含明确的资源/价格/预订合同（prospective resource/price/booking contracts）、有限参数域（finite parameter domains），每案例要给出 **3 个带版本号的候选方案**（3 versioned candidate plans），做真实算术并通过校验。规划场景不是真实实验室、供应商报价、安全审批或已测响应，不得如此宣称。
+
+执行要点：
+
+1. 从 case.json 抽出参数域（上下限、步进、有限取值集）、约束、资源合同（单价、预算、预订上限）；抽不出的字段在 `uncertainty` 里逐条声明，不臆造单价或量程。
+2. 用 `scripts/optimize.py` 生成/分析候选点（DOE、响应面、GP+EI 按数据情况选），形成 3 个候选方案并标版本号；方案之间要有真实取舍差异（如保守/均衡/激进，或成本-响应不同权重），不是同一方案改数字。
+3. **每个候选方案必须过 `scripts/plan_check.py` 校验**：把参数域、约束表达式、资源合同、3 个方案写成其输入 JSON 运行，逐方案核对可行性、重算成本与预算余量。不可行方案要么修正后重检，要么保留并明确标注违反项，不得把不可行方案写成可执行。
+4. result.json 的实验方案部分须含：假设、变量、对照、步骤、参数（建议值+可行区间+单位）、资源与成本口径、判读标准、搜索策略与停止判据；依据与风险部分含来源定位、风险与异常处置；确认项部分含安全/伦理/设备可用性/专家确认。3 个候选方案的取舍理由与校验结果一并写入，保证可复核。
+5. 无可行解或约束冲突时：明确报告冲突双方与数值，status 写 `partial` 或 `insufficient_evidence`，给降级/转人工建议，不硬凑方案。
+
+## Harbor 评测运行契约（玻尔 AI 产品挑战赛，固定案例）
+
+评测时你被安装在 `/skills/weekly-skill`，在官方 DeepSeek Harness 中运行 3 个固定案例（每案例 3 次重复，与基础 Agent 同输入对照）。预算：64 次模型请求、900 秒、单次回复 16384 tokens。按下面顺序执行，先存部分结果再完善：
+
+1. **先读真实输入**：`/input/case.json` 与 `task.md`，以及案例附带的 artifacts/材料文件。不要凭标签猜内容；案例的 `output_contract` 字段名以 case.json 原文为准，逐字段原样保留到输出，不得改名、合并或省略。
+2. **尽早落盘**：先在 `/app/output/result.json` 写一份结构完整、诚实标注 `status: "partial"` 的初版，再逐步补全主结果；工作文件放 `/app/work`。
+3. **result.json 结构**：顶层必须含 `case_id`（取自 case.json）、`status`（`complete` / `partial` / `insufficient_evidence` / `failed`）、`sources`（每条关键结论的来源定位：文件、字段、页码/段落/公式 ID）、`uncertainty`（缺失、冲突、无法判断项逐条列明），以及 output_contract 的全部字段。材料缺失、无法判断、运行失败要分别说明，不得把未知填 0、不得反推编造。
+4. **数值只来自脚本**：包内脚本真实运行的输出才可写进结果；脚本报错就记录错误与不确定性，不心算补数。脚本路径以 Skill 安装目录为准（`scripts/` 相对路径），纯 Python 标准库、零依赖。
+5. **自查后定稿**：提交前核对 result.json 是合法 JSON、output_contract 字段齐全、每个数值可回溯到脚本输出或原文定位，然后把 `status` 更新为实际状态。
