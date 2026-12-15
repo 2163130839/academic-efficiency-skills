@@ -1,0 +1,37 @@
+{
+  "research_question": "哪些量子教学研究值得优先全文复核？",
+  "include_keywords": [
+    "quantum",
+    "qubit",
+    "circuit",
+    "teaching",
+    "learning"
+  ],
+  "exclude_keywords": [
+    "editorial",
+    "opinion"
+  ],
+  "year_min": 2018,
+  "year_max": 2026,
+  "types_exclude": [
+    "editorial"
+  ],
+  "min_sample_size": 10,
+  "sample_size_unit": "learner participants; simulation sample sizes need manual interpretation",
+  "weights": {
+    "keyword_relevance": 0.48,
+    "year_recency": 0.12,
+    "type_quality": 0.14,
+    "sample_size": 0.1,
+    "abstract_completeness": 0.16
+  },
+  "thresholds": {
+    "A": 62,
+    "B": 45,
+    "C": 20
+  },
+  "reference_year": 2026,
+  "recency_window": 8,
+  "abstract_target_length": 420,
+  "data_notice": "自造测试数据，非真实文献，DOI 为虚构示例格式"
+}

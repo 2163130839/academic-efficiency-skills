@@ -1,0 +1,110 @@
+{
+  "records": [
+    {
+      "title": "Layered Cathode Cycling Stability under a Synthetic Test Protocol",
+      "authors": ["R. Example", "S. Fiction"],
+      "year": 2025,
+      "doi": "https://doi.org/10.9999/demo.battery.001",
+      "abstract": "A synthetic laboratory series evaluates layered battery cathode cycling stability. Capacity retention is reported across a defined cycling window.",
+      "type": "experimental study",
+      "sample_size": 18,
+      "venue": "Imaginary Energy Materials Journal",
+      "keywords": ["battery", "cathode", "cycling", "capacity retention"]
+    },
+    {
+      "title": "Layered Cathode Cycling Stability under a Synthetic Test Protocol",
+      "authors": "T. Demo",
+      "year": 2025,
+      "doi": "10.9999/DEMO.BATTERY.001",
+      "abstract": "A second export of the synthetic cathode cycling stability record. Battery capacity retention is described for the same fictional test set.",
+      "type": "experimental study",
+      "sample_size": 12,
+      "venue": "Imaginary Energy Materials Journal",
+      "keywords": "battery; cycling"
+    },
+    {
+      "title": "Electrolyte Additive Screening for Lithium-Ion Battery Cycling",
+      "authors": "U. Sample",
+      "year": 2024,
+      "doi": "10.9999/demo.battery.003",
+      "abstract": "This synthetic report compares electrolyte additive screening approaches for lithium-ion battery cycling. A cathode half-cell protocol is described.",
+      "type": "methods paper",
+      "sample_size": 15,
+      "venue": "Fictional Battery Methods",
+      "keywords": "lithium-ion; battery; cycling"
+    },
+    {
+      "title": "Capacity Retention in a Fictional Phosphate Cathode Series",
+      "authors": "V. Example",
+      "year": 2023,
+      "abstract": "A fictional phosphate cathode series measures capacity retention in repeated battery cycling. The record intentionally omits its DOI.",
+      "type": "experimental study",
+      "sample_size": 9,
+      "keywords": "cathode; capacity retention; cycling"
+    },
+    {
+      "title": "Protocol Note for Battery Cycling Reproducibility",
+      "authors": "W. Fiction",
+      "year": 2022,
+      "doi": "10.9999/demo.battery.005",
+      "abstract": "A protocol note outlines reproducibility checks for battery cycling and cathode measurements. Independent cell counts are supplied for a demonstration dataset.",
+      "type": "methods paper",
+      "sample_size": 21,
+      "venue": "Imaginary Measurement Letters",
+      "keywords": "battery; cathode; protocol"
+    },
+    {
+      "title": "An Editorial on Battery Breakthrough Claims",
+      "authors": "X. Demo",
+      "year": 2026,
+      "doi": "10.9999/demo.battery.006",
+      "abstract": "This editorial comments on battery breakthrough claims and contains no primary cathode cycling data.",
+      "type": "editorial",
+      "venue": "Imaginary Editorial Notes",
+      "keywords": "battery; editorial"
+    },
+    {
+      "title": "Capacitor Electrode Charge-Discharge Study",
+      "authors": "Y. Fiction",
+      "year": 2025,
+      "doi": "10.9999/demo.battery.007",
+      "abstract": "A fictional capacitor electrode experiment investigates charge-discharge behaviour and voltage decay in an electrostatic device.",
+      "type": "experimental study",
+      "sample_size": 14,
+      "venue": "Imaginary Electrochemistry Journal",
+      "keywords": "capacitor; electrode"
+    },
+    {
+      "title": "Early Lithium-Ion Cathode Cycling Observation",
+      "authors": "Z. Sample",
+      "year": 2015,
+      "doi": "10.9999/demo.battery.008",
+      "abstract": "An older fictional lithium-ion battery cathode report describes early cycling and capacity retention observations.",
+      "type": "experimental study",
+      "sample_size": 10,
+      "venue": "Archive of Imaginary Materials",
+      "keywords": "lithium-ion; cathode; cycling"
+    },
+    {
+      "title": "Tiny Cell Demonstration of Capacity Retention",
+      "authors": "A. Fiction",
+      "year": 2021,
+      "doi": "10.9999/demo.battery.009",
+      "abstract": "A brief synthetic battery demonstration reports capacity retention for three cycling cells.",
+      "type": "experimental study",
+      "sample_size": 3,
+      "venue": "Fictional Battery Notes",
+      "keywords": "battery; capacity retention; cycling"
+    },
+    {
+      "title": "Lithium-Ion Cathode Cycling Data Stub",
+      "authors": "B. Example",
+      "year": 2026,
+      "doi": "10.9999/demo.battery.010",
+      "abstract": "A synthetic dataset record describes lithium-ion battery cathode cycling. Several metadata fields are intentionally missing.",
+      "type": "experimental study",
+      "venue": "Imaginary Dataset Journal",
+      "keywords": "battery; cathode; cycling"
+    }
+  ]
+}

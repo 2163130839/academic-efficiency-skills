@@ -1,0 +1,49 @@
+{
+  "mode": "design",
+  "method": "lhs",
+  "n": 16,
+  "seed": 42,
+  "objective": {
+    "name": "yield_pct",
+    "direction": "maximize"
+  },
+  "factors": [
+    {
+      "name": "temperature_C",
+      "low": 120,
+      "high": 220,
+      "unit": "degC"
+    },
+    {
+      "name": "time_h",
+      "low": 2,
+      "high": 12,
+      "unit": "h"
+    },
+    {
+      "name": "concentration_mol_L",
+      "low": 0.1,
+      "high": 1.0,
+      "unit": "mol/L"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "equipment_temperature_limit",
+      "coefficients": {
+        "temperature_C": 1.0
+      },
+      "rhs": 200,
+      "sense": "<="
+    },
+    {
+      "name": "thermal_load_proxy",
+      "coefficients": {
+        "temperature_C": 1.0,
+        "concentration_mol_L": 40.0
+      },
+      "rhs": 235,
+      "sense": "<="
+    }
+  ]
+}

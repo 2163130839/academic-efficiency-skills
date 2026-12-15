@@ -1,0 +1,40 @@
+{
+  "research_question": "哪些电池正极循环稳定性研究值得全文复核？",
+  "include_keywords": [
+    "battery",
+    "cathode",
+    "cycling",
+    "capacity retention",
+    "lithium-ion"
+  ],
+  "exclude_keywords": [
+    "editorial",
+    "advertisement"
+  ],
+  "year_min": 2019,
+  "year_max": 2026,
+  "types_include": [
+    "experimental study",
+    "methods paper",
+    "rct"
+  ],
+  "min_sample_size": 5,
+  "sample_size_unit": "independent cells",
+  "weights": {
+    "keyword_relevance": 0.4,
+    "year_recency": 0.1,
+    "type_quality": 0.2,
+    "sample_size": 0.15,
+    "abstract_completeness": 0.15
+  },
+  "thresholds": {
+    "A": 63,
+    "B": 48,
+    "C": 18
+  },
+  "reference_year": 2026,
+  "recency_window": 7,
+  "sample_size_cap": 80,
+  "abstract_target_length": 500,
+  "data_notice": "自造测试数据，非真实文献，DOI 为虚构示例格式"
+}

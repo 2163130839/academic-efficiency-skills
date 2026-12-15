@@ -1,0 +1,167 @@
+{
+  "mode": "analyze",
+  "objective": {
+    "name": "relative_activity_pct",
+    "direction": "maximize"
+  },
+  "factors": [
+    {
+      "name": "ph",
+      "low": 5.5,
+      "high": 8.5,
+      "unit": "pH"
+    },
+    {
+      "name": "temperature_C",
+      "low": 27,
+      "high": 47,
+      "unit": "degC"
+    },
+    {
+      "name": "substrate_mmol_L",
+      "low": 0.2,
+      "high": 1.2,
+      "unit": "mmol/L"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "enzyme_stability_ph_range_low",
+      "coefficients": {
+        "ph": 1.0
+      },
+      "rhs": 6.0,
+      "sense": ">="
+    },
+    {
+      "name": "enzyme_stability_ph_range_high",
+      "coefficients": {
+        "ph": 1.0
+      },
+      "rhs": 8.0,
+      "sense": "<="
+    }
+  ],
+  "data": [
+    {
+      "x": {
+        "ph": 5.5,
+        "temperature_C": 27,
+        "substrate_mmol_L": 0.7
+      },
+      "y": 70.314
+    },
+    {
+      "x": {
+        "ph": 5.5,
+        "temperature_C": 47,
+        "substrate_mmol_L": 0.7
+      },
+      "y": 29.686
+    },
+    {
+      "x": {
+        "ph": 8.5,
+        "temperature_C": 27,
+        "substrate_mmol_L": 0.7
+      },
+      "y": 51.869
+    },
+    {
+      "x": {
+        "ph": 8.5,
+        "temperature_C": 47,
+        "substrate_mmol_L": 0.7
+      },
+      "y": 82.335
+    },
+    {
+      "x": {
+        "ph": 5.5,
+        "temperature_C": 37,
+        "substrate_mmol_L": 0.19999999999999996
+      },
+      "y": 39.753
+    },
+    {
+      "x": {
+        "ph": 5.5,
+        "temperature_C": 37,
+        "substrate_mmol_L": 1.2
+      },
+      "y": 50.88
+    },
+    {
+      "x": {
+        "ph": 8.5,
+        "temperature_C": 37,
+        "substrate_mmol_L": 0.19999999999999996
+      },
+      "y": 56.035
+    },
+    {
+      "x": {
+        "ph": 8.5,
+        "temperature_C": 37,
+        "substrate_mmol_L": 1.2
+      },
+      "y": 67.559
+    },
+    {
+      "x": {
+        "ph": 7.0,
+        "temperature_C": 27,
+        "substrate_mmol_L": 0.19999999999999996
+      },
+      "y": 73.248
+    },
+    {
+      "x": {
+        "ph": 7.0,
+        "temperature_C": 27,
+        "substrate_mmol_L": 1.2
+      },
+      "y": 84.509
+    },
+    {
+      "x": {
+        "ph": 7.0,
+        "temperature_C": 47,
+        "substrate_mmol_L": 0.19999999999999996
+      },
+      "y": 67.591
+    },
+    {
+      "x": {
+        "ph": 7.0,
+        "temperature_C": 47,
+        "substrate_mmol_L": 1.2
+      },
+      "y": 78.925
+    },
+    {
+      "x": {
+        "ph": 7.0,
+        "temperature_C": 37,
+        "substrate_mmol_L": 0.7
+      },
+      "y": 98.235
+    },
+    {
+      "x": {
+        "ph": 7.0,
+        "temperature_C": 37,
+        "substrate_mmol_L": 0.7
+      },
+      "y": 99.385
+    },
+    {
+      "x": {
+        "ph": 7.0,
+        "temperature_C": 37,
+        "substrate_mmol_L": 0.7
+      },
+      "y": 99.2
+    }
+  ]
+}

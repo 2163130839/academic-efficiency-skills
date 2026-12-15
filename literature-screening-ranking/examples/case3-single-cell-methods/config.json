@@ -1,0 +1,44 @@
+{
+  "research_question": "哪些单细胞测序方法需要优先全文复核？",
+  "include_keywords": [
+    "single-cell",
+    "single cell",
+    "scRNA-seq",
+    "RNA sequencing",
+    "quality control",
+    "batch correction"
+  ],
+  "exclude_keywords": [
+    "editorial",
+    "commentary"
+  ],
+  "year_min": 2020,
+  "year_max": 2026,
+  "types_include": [
+    "methods paper",
+    "experimental study",
+    "systematic review"
+  ],
+  "types_exclude": [
+    "editorial"
+  ],
+  "min_sample_size": 4,
+  "sample_size_unit": "independent biological samples",
+  "weights": {
+    "keyword_relevance": 0.46,
+    "year_recency": 0.12,
+    "type_quality": 0.18,
+    "sample_size": 0.09,
+    "abstract_completeness": 0.15
+  },
+  "thresholds": {
+    "A": 58,
+    "B": 48,
+    "C": 20
+  },
+  "reference_year": 2026,
+  "recency_window": 6,
+  "sample_size_cap": 100,
+  "abstract_target_length": 460,
+  "data_notice": "自造测试数据，非真实文献，DOI 为虚构示例格式"
+}

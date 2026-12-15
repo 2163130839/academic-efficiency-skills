@@ -1,0 +1,160 @@
+{
+  "mode": "recommend",
+  "seed": 42,
+  "recommend_n": 3,
+  "candidate_pool": 6000,
+  "objective": {
+    "name": "capacity_retention_pct_200cycles",
+    "direction": "maximize"
+  },
+  "factors": [
+    {
+      "name": "ec_frac",
+      "low": 0.15,
+      "high": 0.55,
+      "unit": "mass fraction"
+    },
+    {
+      "name": "dmc_frac",
+      "low": 0.15,
+      "high": 0.55,
+      "unit": "mass fraction"
+    },
+    {
+      "name": "emc_frac",
+      "low": 0.1,
+      "high": 0.45,
+      "unit": "mass fraction"
+    },
+    {
+      "name": "additive_frac",
+      "low": 0.005,
+      "high": 0.06,
+      "unit": "mass fraction"
+    }
+  ],
+  "normalize_sum": {
+    "factors": [
+      "ec_frac",
+      "dmc_frac",
+      "emc_frac",
+      "additive_frac"
+    ],
+    "target": 1.0
+  },
+  "constraints": [
+    {
+      "name": "fractions_sum_to_one",
+      "type": "sum",
+      "factors": [
+        "ec_frac",
+        "dmc_frac",
+        "emc_frac",
+        "additive_frac"
+      ],
+      "rhs": 1.0,
+      "sense": "==",
+      "tolerance": 0.001
+    },
+    {
+      "name": "additive_cost_cap",
+      "coefficients": {
+        "additive_frac": 1.0
+      },
+      "rhs": 0.05,
+      "sense": "<="
+    }
+  ],
+  "data": [
+    {
+      "x": {
+        "ec_frac": 0.3,
+        "dmc_frac": 0.4,
+        "emc_frac": 0.28,
+        "additive_frac": 0.02
+      },
+      "y": 85.839
+    },
+    {
+      "x": {
+        "ec_frac": 0.4,
+        "dmc_frac": 0.3,
+        "emc_frac": 0.27,
+        "additive_frac": 0.03
+      },
+      "y": 86.621
+    },
+    {
+      "x": {
+        "ec_frac": 0.35,
+        "dmc_frac": 0.35,
+        "emc_frac": 0.25,
+        "additive_frac": 0.05
+      },
+      "y": 84.441
+    },
+    {
+      "x": {
+        "ec_frac": 0.25,
+        "dmc_frac": 0.45,
+        "emc_frac": 0.28,
+        "additive_frac": 0.02
+      },
+      "y": 82.338
+    },
+    {
+      "x": {
+        "ec_frac": 0.45,
+        "dmc_frac": 0.25,
+        "emc_frac": 0.26,
+        "additive_frac": 0.04
+      },
+      "y": 82.709
+    },
+    {
+      "x": {
+        "ec_frac": 0.33,
+        "dmc_frac": 0.33,
+        "emc_frac": 0.31,
+        "additive_frac": 0.03
+      },
+      "y": 87.397
+    },
+    {
+      "x": {
+        "ec_frac": 0.38,
+        "dmc_frac": 0.38,
+        "emc_frac": 0.22,
+        "additive_frac": 0.02
+      },
+      "y": 85.85
+    },
+    {
+      "x": {
+        "ec_frac": 0.28,
+        "dmc_frac": 0.32,
+        "emc_frac": 0.35,
+        "additive_frac": 0.05
+      },
+      "y": 81.69
+    },
+    {
+      "x": {
+        "ec_frac": 0.5,
+        "dmc_frac": 0.3,
+        "emc_frac": 0.18,
+        "additive_frac": 0.02
+      },
+      "y": 78.81
+    },
+    {
+      "x": {
+        "ec_frac": 0.3,
+        "dmc_frac": 0.3,
+        "emc_frac": 0.36,
+        "additive_frac": 0.04
+      },
+      "y": 84.327
+    }
+  ]
+}
