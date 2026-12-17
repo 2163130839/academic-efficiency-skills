@@ -45,6 +45,10 @@ class SymbolTests(unittest.TestCase):
     def test_unicode_and_unknown_commands(self) -> None:
         self.assertEqual(extract_symbols(r"ψ_0 + α + \custom{z}"), ["psi_0", "alpha", "custom", "z"])
 
+    def test_greek_variants_and_differential_operators(self) -> None:
+        formula = r"\nabla \cdot E + \varphi + ϑ_0 + ϵ"
+        self.assertEqual(extract_symbols(formula), ["E", "varphi", "vartheta_0", "varepsilon"])
+
     def test_complex_subscript_stays_explicit(self) -> None:
         self.assertEqual(extract_symbols(r"x_{i+1} + x_{\mathrm{max}}"), ["x_{i+1}", "x_max"])
 
@@ -91,8 +95,29 @@ class DimensionTests(unittest.TestCase):
         self.assertEqual(parse_dimension("1"), parse_dimension("dimensionless"))
         self.assertEqual(format_dimension(parse_dimension("T^-1 L^1/2")), "L^1/2 T^-1")
 
+    def test_si_units_and_derived_dimensions(self) -> None:
+        energy = parse_dimension("M L^2 T^-2")
+        for unit_expression in ("J", "kg m^2 s^-2", "N m", "eV", "kJ"):
+            with self.subTest(unit_expression=unit_expression):
+                self.assertEqual(parse_dimension(unit_expression), energy)
+        self.assertEqual(parse_dimension("Pa"), parse_dimension("N m^-2"))
+        self.assertEqual(parse_dimension("C"), parse_dimension("A s"))
+        self.assertEqual(parse_dimension("mol cd^-1"), {"Amount": Fraction(1), "Candela": Fraction(-1)})
+        self.assertEqual(parse_dimension("km"), parse_dimension("m"))
+
+    def test_si_units_work_in_formula_dimensions(self) -> None:
+        result = check_dimensions("J", "0.5*m*v**2", {"m": "kg", "v": "m s^-1"})
+        self.assertEqual(result["status"], "pass")
+        self.assertEqual(result["lhs"], "M L^2 T^-2")
+        self.assertEqual(result["rhs"], "M L^2 T^-2")
+
+    def test_molar_units_cancel_in_exponential_argument(self) -> None:
+        exponent = dimension_of_expression("Ea/(R*T)", {
+            "Ea": "J mol^-1", "R": "J mol^-1 K^-1", "T": "K"})
+        self.assertEqual(exponent, {})
+
     def test_reject_bad_dimension(self) -> None:
-        for text in ("", "kg", "M**L", "L^1/0", "L^0.5", "ML", "T*", "N", "L^^2"):
+        for text in ("", "kgm", "M**L", "L^1/0", "L^0.5", "ML", "T*", "L^^2"):
             with self.subTest(text=text), self.assertRaises(FormulaError):
                 parse_dimension(text)
 

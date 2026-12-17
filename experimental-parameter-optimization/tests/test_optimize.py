@@ -4,12 +4,14 @@
     python3 -m unittest discover -s tests -v
 """
 
+import contextlib
+import io
 import itertools
 import json
 import math
 import os
-import subprocess
 import sys
+from types import SimpleNamespace
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -178,10 +180,11 @@ class TestGaussianProcessEI(unittest.TestCase):
 
 class TestCLI(unittest.TestCase):
     def run_cli(self, input_path, *extra):
-        return subprocess.run(
-            [sys.executable, os.path.join(ROOT, "scripts", "optimize.py"),
-             "--input", input_path, *extra],
-            capture_output=True, text=True, cwd=ROOT)
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            returncode = opt.main(["--input", input_path, *extra])
+        return SimpleNamespace(returncode=returncode, stdout=stdout.getvalue(),
+                               stderr=stderr.getvalue())
 
     def test_examples_end_to_end(self):
         expected = {

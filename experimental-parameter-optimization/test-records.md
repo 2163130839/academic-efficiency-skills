@@ -1,12 +1,12 @@
 # 测试记录（真实运行）
 
-运行日期：2026-12-15；环境：Python 3 标准库，无第三方依赖。以下输出均为真实命令的实际输出（长表格有截断标注）。
+最近验证日期：2026-12-17；环境：Python 3 标准库，无第三方依赖。优化示例输出保留 2026-12-15 的真实运行记录，本轮新增校验器结果。
 
 ## 1. 单元测试
 
 命令：`python3 -m unittest discover -s tests -v`
 
-退出码：0
+本轮真实输出，退出码 0：
 
 ```
 test_bad_input_nonzero_exit (test_optimize.TestCLI.test_bad_input_nonzero_exit) ... ok
@@ -25,14 +25,25 @@ test_gp_interpolates_training_points (test_optimize.TestGaussianProcessEI.test_g
 test_recommendations_feasible_and_counted (test_optimize.TestGaussianProcessEI.test_recommendations_feasible_and_counted) ... ok
 test_optimum_respects_constraint (test_optimize.TestResponseSurface.test_optimum_respects_constraint) ... ok
 test_recovers_known_quadratic_optimum (test_optimize.TestResponseSurface.test_recovers_known_quadratic_optimum) ... ok
+test_all_units_tier_mode_and_ambiguous_schedule (test_plan_check.TestAdditionalConstraints.test_all_units_tier_mode_and_ambiguous_schedule) ... ok
+test_composition_ratio_and_mutual_exclusion (test_plan_check.TestAdditionalConstraints.test_composition_ratio_and_mutual_exclusion) ... ok
+test_fixed_fee_and_tiered_variable_cost (test_plan_check.TestAdditionalConstraints.test_fixed_fee_and_tiered_variable_cost) ... ok
+test_minimum_batch_and_window_capacity (test_plan_check.TestAdditionalConstraints.test_minimum_batch_and_window_capacity) ... ok
+test_missing_resource_price_is_not_assumed_free (test_plan_check.TestAdditionalConstraints.test_missing_resource_price_is_not_assumed_free) ... ok
+test_unparseable_constraint_is_indeterminate (test_plan_check.TestAdditionalConstraints.test_unparseable_constraint_is_indeterminate) ... ok
+test_bounds_finite_domain_step_cost_budget_and_booking (test_plan_check.TestPlanCheckCompatibility.test_bounds_finite_domain_step_cost_budget_and_booking) ... ok
+test_feasible_plan_and_legacy_fields (test_plan_check.TestPlanCheckCompatibility.test_feasible_plan_and_legacy_fields) ... ok
+test_step_off_grid_is_a_violation (test_plan_check.TestPlanCheckCompatibility.test_step_off_grid_is_a_violation) ... ok
+test_all_three_infeasible_are_reported_without_executable_ids (test_plan_check.TestThreePlanExample.test_all_three_infeasible_are_reported_without_executable_ids) ... ok
+test_three_versioned_differentiated_plans_and_infeasibility (test_plan_check.TestThreePlanExample.test_three_versioned_differentiated_plans_and_infeasibility) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 2.162s
+Ran 27 tests in 1.680s
 
 OK
 ```
 
-覆盖：LHS 分层性质（每维每层恰一）、种子可复现、全/部分因子点数与分辨率、CCD/Box-Behnken 点数公式、约束过滤真实生效（被过滤点与原因）、配比和约束与归一化、已知二次函数 y=10-(x1-0.3)^2-2(x2+0.2)^2 响应面找回最优点 (0.3,-0.2) 附近且 R²>0.9999、约束下最优点贴边、EI 非负、GP 插值训练点、推荐点在约束内且数量正确、CLI 三案例端到端、错误输入非零退出。
+覆盖 LHS 分层与种子可复现、DOE 点数、约束过滤和优化模式、CLI 主入口、有限域与步进、配比/比例/互斥约束、最小批量、预订时段容量、固定费与阶梯价、预算对账、未知约束或缺价判定，以及三方案差异与不可行判定。
 
 ## 2. 案例 A 材料合成（design）
 
@@ -161,30 +172,19 @@ r2= 0.999828
 predicted_optimum= {'point': {'ph': 7.191011, 'temperature_C': 36.771576, 'substrate_mmol_L': 0.801701}, 'coded': [0.127341, -0.022842, 0.203401], 'predicted_y': 100.080303, 'on_boundary': False}
 ```
 
-## 6. 包体大小与纯文本检查（不含 .git/__pycache__）
+## 6. 包体大小与纯文本检查
 
-| 文件 | 字节 | UTF-8 纯文本 |
-|---|---|---|
-| README.md | 4076 | 是 |
-| SKILL.md | 7824 | 是 |
-| scripts/optimize.py | 37363 | 是 |
-| references/constraints-and-safety.md | 3311 | 是 |
-| references/method-selection.md | 3524 | 是 |
-| examples/battery-electrolyte-input.json | 2805 | 是 |
-| examples/battery-electrolyte.md | 1377 | 是 |
-| examples/enzyme-reaction-input.json | 2819 | 是 |
-| examples/enzyme-reaction.md | 1239 | 是 |
-| examples/material-synthesis-input.json | 827 | 是 |
-| examples/material-synthesis.md | 1053 | 是 |
-| tests/test_optimize.py | 9866 | 是 |
+本 Skill 的 18 个源码、示例、参考、测试与记录文件均为 Markdown、JSON、Python 纯文本，合计约 156 KiB，远低于 1 MiB。脚本和测试使用 Python 标准库，未发现网络请求、动态表达式执行或子进程调用。统计不含 `.git`、运行缓存和保持未修改的 `GITHUB_URL.txt`。
 
-文件数：12（含本文件生成前的统计口径，见下注）；总大小约 76084 字节，远低于 1MB 上限；全部为 UTF-8 纯文本，无二进制。
+## 7. 有限域合同示例（2026-12-17）
 
-注：本表在 test-records.md 写入前统计，写入后总大小以汇报中的复测值为准。
+命令：`python3 scripts/plan_check.py examples/bounded-contracts.json`
 
-## 2026-12-15 固定案例适配试跑（等价输入，非固定案例原文）
-固定案例输入在评测时以 /input/case.json 注入，下载包只有题目说明。按组织方修订（有限参数域、资源/价格/预订合同、3 个带版本候选方案、真实算术校验）构造等价输入试跑 `scripts/plan_check.py`：
-- A-conservative（70°C, 2 bar）：feasible，重算成本 1070 CNY
-- B-balanced（80°C, 3 bar，claimed 1380）：feasible，重算 1380 CNY 一致
-- C-aggressive（115°C, 5 bar）：不可行，正确报 safety 约束违反（temperature+10*pressure<=150），成本 1760 CNY
-unittest：20/20 全过（新增 test_plan_check.py 4 项）。
+退出码：0。真实 JSON 输出摘要：
+
+- A-conservative v1.0.0：`feasible`；重算 `6×120+50 + 8×35 = 1050 CNY`；预算余量 750 CNY；预订 `6≤10` 小时。
+- B-balanced v1.0.0：`feasible`；重算 `8×120+50 + 10×35 + 2×25 = 1410 CNY`；预算余量 390 CNY；预订 `8≤10` 小时。
+- C-frontier v1.0.0：`infeasible`；`120+10×4=160>150` 违反 `planning_safety_envelope`；重算 `10×120+50 + 10×35 + 6×25 = 1750 CNY`；预算余量 50 CNY，预订 `10≤10` 小时均通过。
+- 三个方案的 `candidate_set.status` 为 `pass`，包含 3 个不同策略和参数/资源配置。整组 `all_feasible` 为 false，因为 C 明确不可行。
+
+另运行 `python3 -m py_compile scripts/optimize.py scripts/plan_check.py tests/test_optimize.py tests/test_plan_check.py`，退出码 0。

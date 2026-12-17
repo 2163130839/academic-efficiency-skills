@@ -1,0 +1,112 @@
+{
+  "required_candidate_count": 3,
+  "parameters": [
+    {
+      "name": "temperature_C",
+      "unit": "degC",
+      "min": 60,
+      "max": 120,
+      "step": 10,
+      "allowed_values": [60, 70, 80, 90, 100, 110, 120]
+    },
+    {
+      "name": "pressure_bar",
+      "unit": "bar",
+      "allowed_values": [1, 2, 3, 4]
+    }
+  ],
+  "constraints": [
+    {
+      "label": "planning_safety_envelope",
+      "expression": "temperature_C + 10*pressure_bar <= 150"
+    },
+    {
+      "type": "minimum_batch",
+      "label": "minimum_sample_batch",
+      "resource": "sample",
+      "minimum": 4
+    }
+  ],
+  "resource_contract": {
+    "currency": "CNY",
+    "budget": 1800,
+    "unit_prices": {
+      "machine_hour": 120
+    },
+    "fixed_fees": {
+      "machine_hour": 50
+    },
+    "tiered_prices": {
+      "sample": [
+        {
+          "up_to": 10,
+          "unit_price": 35
+        },
+        {
+          "up_to": null,
+          "unit_price": 25
+        }
+      ]
+    },
+    "tiered_price_mode": "marginal",
+    "booking": {
+      "window_days": 14,
+      "capacities": {
+        "machine_hour": 10
+      }
+    }
+  },
+  "candidate_plans": [
+    {
+      "plan_id": "A-conservative",
+      "version": "1.0.0",
+      "strategy": "conservative-low-load",
+      "tradeoff_rationale": "Uses lower temperature and pressure to prioritize operating margin and simpler interpretation.",
+      "suitable_when": "Use when equipment margin and repeatability matter more than throughput.",
+      "forgoes": "Gives up the highest temperature-pressure region and uses fewer samples.",
+      "parameters": {
+        "temperature_C": 70,
+        "pressure_bar": 2
+      },
+      "resources": {
+        "machine_hour": 6,
+        "sample": 8
+      },
+      "claimed_cost": 1050
+    },
+    {
+      "plan_id": "B-balanced",
+      "version": "1.0.0",
+      "strategy": "balanced-information",
+      "tradeoff_rationale": "Allocates more machine time and samples to cover a central operating region while staying below the planning envelope.",
+      "suitable_when": "Use when the first round should balance information gain, cost and operating margin.",
+      "forgoes": "Does not test the highest-load corner or minimize resource use.",
+      "parameters": {
+        "temperature_C": 80,
+        "pressure_bar": 3
+      },
+      "resources": {
+        "machine_hour": 8,
+        "sample": 12
+      },
+      "claimed_cost": 1410
+    },
+    {
+      "plan_id": "C-frontier",
+      "version": "1.0.0",
+      "strategy": "high-load-frontier",
+      "tradeoff_rationale": "Would spend nearly the full budget to probe a high-load frontier that may reveal a strong response.",
+      "suitable_when": "Only consider a revised version if the planning envelope is formally changed and rechecked.",
+      "forgoes": "Has little budget headroom and does not preserve the stated safety-envelope margin.",
+      "parameters": {
+        "temperature_C": 120,
+        "pressure_bar": 4
+      },
+      "resources": {
+        "machine_hour": 10,
+        "sample": 16
+      },
+      "claimed_cost": 1750
+    }
+  ]
+}

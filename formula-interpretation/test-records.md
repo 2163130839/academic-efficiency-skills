@@ -386,3 +386,64 @@ find . -type d \( -name .git -o -name __pycache__ \) -prune -o -type f -printf '
 ## 2026-12-15 固定案例适配试跑（等价输入，非固定案例原文）
 按出版商 MathML 案例形态构造 source-formulas.xml 等价输入试跑 `scripts/mathml_extract.py`：提取 1 条公式，source_id=eq-3，latex_like={E}_{k}=\frac{{p}^{2}}{2m}，结构计数含 mfrac/msub/msup；无公式文件返回空列表（缺失分支走 partial/insufficient_evidence，不反推不填 0）。
 unittest：30/30 全过（新增 test_mathml_extract.py 2 项）。
+
+## 2026-12-17 增强后回归记录
+
+### 自动化测试
+
+实际执行命令：
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+真实输出：
+
+```text
+........................................
+----------------------------------------------------------------------
+Ran 41 tests in 1.337s
+
+OK
+```
+
+退出码为 `0`，41/41 通过。相对先前 30 项记录，新增 4 项公式量纲/符号测试和 7 项 MathML 提取测试。
+
+### 新 MathML 完整示例的提取 CLI
+
+用临时 XML 文件实际调用 `python3 scripts/mathml_extract.py FILE.xml`，输入含 `disp-formula id="eq-kinetic-01"`、命名空间 MathML、`mrow/msub/mfrac/msup`。真实输出摘录：
+
+```json
+{
+  "formula_count": 1,
+  "source_id": "eq-kinetic-01",
+  "latex_like": "{E}_{k}=\\frac{1}{2}m{v}^{2}",
+  "structure_counts": {
+    "math": 1,
+    "mfrac": 1,
+    "mi": 4,
+    "mn": 3,
+    "mo": 1,
+    "mrow": 1,
+    "msub": 1,
+    "msup": 1
+  },
+  "warnings": []
+}
+```
+
+命令退出码为 `0`。该输出同时核实外层来源 ID 继承、MathML 命名空间解析和嵌套结构保留。
+
+### `examples/04-mathml-full-interpretation.md` 的脚本检查
+
+实际运行其 `formula_check.py` 命令，输入自选值 `m=2 kg`、`v=3 m/s`。真实结果中 `dimensions.status=pass`，左右量纲均为 `M L^2 T^-2`；`numeric.status=pass`，`numeric.value=9.0`，退出码 `0`。该数值是示例验算，不是论文或固定案例数据。
+
+### 更新后的阿伦尼乌斯量纲命令
+
+将摩尔单位纳入 `Amount` 基量后，实际运行 `examples/03-arrhenius-equation.md` 中的完整命令。真实输出为 `dimensions.status=pass`、两侧 `T^-1`，`numeric.status=pass`、`numeric.value=3.5002592308793683`，退出码 `0`。
+
+### 包体积
+
+执行标准库递归文件统计，排除 `.git` 和 `__pycache__`，得到 `137109` 字节，约 `0.137 MB`（按 1 MB = 1,000,000 字节），低于 1 MB。
+
+本节记录的是本地测试和自包含样例，不代表已对官方固定案例进行端到端评测或产生新的竞赛分数。

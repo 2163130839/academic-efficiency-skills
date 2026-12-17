@@ -31,7 +31,7 @@
 
 ### 3. 量纲检查
 
-采用 SI 单位与脚本的 `M/L/T/I/Theta` 五基底。`phi` 为 `dimensionless`，`d2phi` 为 `L^-2`，因此可以把完整方程两侧直接与能量量纲比较。第 6 段主命令检查显式右侧 `-(hbar**2/(2*m))*d2phi + V*phi`，其真实 JSON 字段摘录如下。
+采用 SI 单位与脚本的七个基量 `M/L/T/I/Theta/Amount/Candela`。`phi` 为 `dimensionless`，`d2phi` 为 `L^-2`，因此可以把完整方程两侧直接与能量量纲比较。第 6 段主命令检查显式右侧 `-(hbar**2/(2*m))*d2phi + V*phi`，其真实 JSON 字段摘录如下。
 
 ```json
 {

@@ -7,8 +7,15 @@
 | 因子上下界 | factors 的 low/high | 温度探索范围 120–220 °C |
 | 线性约束 | constraints 中 coefficients + rhs + sense（<=/>=） | 设备温度上限、温度+40×浓度≤235 的热负荷代理、成本上限 |
 | 总和/配比约束 | type="sum"，sense="==" + tolerance | 电解液组分质量分数和为 1 |
+| 组成比例 | type="composition" + components/parameters + target/tolerance，或 type="ratio" + numerator/denominator + minimum/maximum | 两溶剂比例在 1:1–2:1 |
+| 互斥选择 | type="mutual_exclusion" + parameters/items；默认最多一个非零项，可用 max_active 调整 | 两种不可共用的添加剂最多选一种 |
+| 最小批量 | type="minimum_batch" + resource 或 parameter + minimum；合同也可用 minimum_batch 资源映射 | 单批样品量至少 4 |
+| 资源/时段容量 | type="capacity" + resource + maximum；或 booking.capacities / booking.time_capacities | 14 天内最多占用 10 设备小时 |
+| 价格与预算合同 | unit_prices、fixed_fees、tiered_prices 或 pricing；预算按逐项小计重算 | 固定启动费 + 按数量分档的耗材价 |
 | 配比归一化 | normalize_sum（缩放至和为 target） | 候选配比自动归一；注意会破坏 LHS 分层/正交性 |
 | 安全范围 | 用线性约束写死，不与探索范围混用 | 酶稳定性 pH 6–8、压力上限 |
+
+固定案例的资源合同应在 `scripts/plan_check.py` 输入中按原合同映射。`sum`/`composition`、`ratio`、`mutual_exclusion`、`minimum_batch`、`capacity` 与 `time_capacity` 的可执行示例见 `tests/test_plan_check.py` 和 `examples/bounded-contracts.json`。阶梯价格必须依据合同注明 `tier_mode: "marginal"` 或 `"all_units"`，未知计价模式时不重算。跨时段比较只有在合同窗口与方案窗口一致，或合同明确声明按时长比例折算时才判定；窗口不一致且无折算规则时结果为 `cannot_determine`。每条结构化校验状态为 `pass`、`violation` 或 `cannot_determine`；无法解析的表达式、缺失单价和不完整阶梯价都不能当作通过。步进偏离有限域会判违反，不作为提醒忽略。
 
 区分三类界限，澄清阶段必须问清：
 
