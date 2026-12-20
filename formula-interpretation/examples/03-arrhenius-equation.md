@@ -27,7 +27,7 @@ k(T)=A\exp\!\left(-\frac{E_a}{RT}\right).
 
 ### 3. 量纲检查
 
-采用脚本的七个 SI 基量，温度变量 `T` 的量纲记作 `Theta`，基本量纲 `T` 表示时间。摩尔活化能与气体常数中的 `mol^-1` 均以 `Amount^-1` 表示，并在指数中相消。
+采用脚本的 `M/L/T/I/Theta` 五基底，温度变量 `T` 的量纲记作 `Theta`，基本量纲 `T` 表示时间。摩尔活化能与气体常数中的 `mol^-1` 在 \(E_a/(RT)\) 中相消，该单位消去由符号表明确核对。
 
 在包根目录执行指数的直接检查。
 
@@ -35,7 +35,7 @@ k(T)=A\exp\!\left(-\frac{E_a}{RT}\right).
 python3 scripts/formula_check.py \
   --lhs-dim 'dimensionless' \
   --rhs-expr 'Ea/(R*T)' \
-  --symbol-dims '{"Ea":"M L^2 T^-2 Amount^-1","R":"M L^2 T^-2 Amount^-1 Theta^-1","T":"Theta"}' \
+  --symbol-dims '{"Ea":"M L^2 T^-2","R":"M L^2 T^-2 Theta^-1","T":"Theta"}' \
   --format json
 ```
 
@@ -69,7 +69,7 @@ python3 scripts/formula_check.py \
 }
 ```
 
-脚本直接在七个基量上检查摩尔量纲的抵消和等式两侧量纲。
+脚本在五基底上检查指数与等式量纲，摩尔单位的抵消另外按上述 SI 单位核对。
 
 ### 4. 逐项物理/统计含义
 
@@ -102,7 +102,7 @@ python3 scripts/formula_check.py \
   --formula 'k=A*exp(-Ea/(R*T))' \
   --lhs-dim 'T^-1' \
   --rhs-expr 'A*exp(-Ea/(R*T))' \
-  --symbol-dims '{"A":"T^-1","Ea":"M L^2 T^-2 Amount^-1","R":"M L^2 T^-2 Amount^-1 Theta^-1","T":"Theta"}' \
+  --symbol-dims '{"A":"T^-1","Ea":"M L^2 T^-2","R":"M L^2 T^-2 Theta^-1","T":"Theta"}' \
   --expr 'exp(Ea/R*(1/T1-1/T2))' \
   --values '{"Ea":50000,"R":8.314462618,"T1":300,"T2":320}' \
   --format json

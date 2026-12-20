@@ -27,7 +27,7 @@ q=P(D\mid +)=\frac{P(+\mid D)P(D)}{P(+\mid D)P(D)+P(+\mid\bar D)P(\bar D)}
 
 ### 3. 量纲检查
 
-采用脚本的七个 SI 基量，所有概率均为 `dimensionless`。第 6 段主命令的真实 JSON 字段如下。
+采用 `M/L/T/I/Theta` 五基底，所有概率均为 `dimensionless`。第 6 段主命令的真实 JSON 字段如下。
 
 ```json
 {

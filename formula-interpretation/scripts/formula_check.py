@@ -19,25 +19,27 @@ from typing import Any
 
 
 Dimension = dict[str, Fraction]
-BASE_DIMENSIONS = ("M", "L", "T", "I", "Theta", "Amount", "Candela")
+BASE_DIMENSIONS = ("M", "L", "T", "I", "Theta")
 MAX_EXPRESSION_LENGTH = 4096
 MAX_AST_NODES = 256
 MAX_POWER = 10000
 
-UNICODE_GREEK = {
-    "α": "alpha", "Α": "Alpha", "β": "beta", "Β": "Beta",
-    "γ": "gamma", "Γ": "Gamma", "δ": "delta", "Δ": "Delta",
-    "ε": "epsilon", "Ε": "Epsilon", "ϵ": "varepsilon", "ζ": "zeta",
-    "Ζ": "Zeta", "η": "eta", "Η": "Eta", "θ": "theta", "Θ": "Theta",
-    "ϑ": "vartheta", "ι": "iota", "Ι": "Iota", "κ": "kappa",
-    "Κ": "Kappa", "ϰ": "varkappa", "λ": "lambda", "Λ": "Lambda",
-    "μ": "mu", "Μ": "Mu", "ν": "nu", "Ν": "Nu", "ξ": "xi", "Ξ": "Xi",
-    "ο": "omicron", "Ο": "Omicron", "π": "pi", "Π": "Pi", "ϖ": "varpi",
-    "ρ": "rho", "Ρ": "Rho", "ϱ": "varrho", "σ": "sigma", "Σ": "Sigma",
-    "ς": "varsigma", "τ": "tau", "Τ": "Tau", "υ": "upsilon",
-    "Υ": "Upsilon", "φ": "phi", "Φ": "Phi", "ϕ": "varphi", "χ": "chi",
-    "Χ": "Chi", "ψ": "psi", "Ψ": "Psi", "ω": "omega", "Ω": "Omega",
+GREEK_NAMES = {
+    "alpha", "beta", "gamma", "delta", "epsilon", "varepsilon", "zeta",
+    "eta", "theta", "vartheta", "iota", "kappa", "varkappa", "lambda",
+    "mu", "nu", "xi", "omicron", "pi", "varpi", "rho", "varrho",
+    "sigma", "varsigma", "tau", "upsilon", "phi", "varphi", "chi",
+    "psi", "omega", "Gamma", "Delta", "Theta", "Lambda", "Xi", "Pi",
+    "Sigma", "Upsilon", "Phi", "Psi", "Omega",
 }
+UNICODE_GREEK = dict(zip(
+    "αβγδεζηθικλμνξοπρστυφχψωΓΔΘΛΞΠΣΥΦΨΩ",
+    ("alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta",
+     "iota", "kappa", "lambda", "mu", "nu", "xi", "omicron", "pi", "rho",
+     "sigma", "tau", "upsilon", "phi", "chi", "psi", "omega", "Gamma",
+     "Delta", "Theta", "Lambda", "Xi", "Pi", "Sigma", "Upsilon", "Phi",
+     "Psi", "Omega"),
+))
 FUNCTIONS = {
     "exp": math.exp, "log": math.log, "log10": math.log10,
     "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos,
@@ -55,82 +57,16 @@ STRUCTURAL_COMMANDS = {
     "dot", "ddot", "tilde", "mathrm", "mathbf", "mathit", "mathcal",
     "mathbb", "langle", "rangle", "lvert", "rvert", "vert", "Vert",
     "lbrace", "rbrace", "lceil", "rceil", "lfloor", "rfloor", "limits",
-    "displaystyle", "textstyle", "big", "Big", "bigl", "bigr", "nabla",
-    "mapsto", "mapsfrom", "gets", "rightarrow", "leftarrow", "leftrightarrow",
-    "Rightarrow", "Leftarrow", "Leftrightarrow", "longrightarrow", "longleftarrow",
-    "Longrightarrow", "Longleftarrow", "notin", "in", "subset", "subseteq",
-    "supset", "supseteq", "cup", "cap", "land", "lor", "wedge", "vee",
-    "emptyset", "varnothing", "cdots", "ldots", "vdots", "ddots", "because",
-    "therefore", "mathop", "boldsymbol", "overset", "underset", "overbrace",
-    "underbrace", "widehat", "widetilde", "check", "acute", "grave", "breve",
+    "displaystyle", "textstyle", "big", "Big", "bigl", "bigr",
 }
 LABEL_COMMANDS = {"text", "textrm", "textnormal", "operatorname", "begin", "end"}
-
-
-def _dimension_vector(**powers: int) -> Dimension:
-    return {base: Fraction(power) for base, power in powers.items() if power}
-
-
-DIMENSION_ALIASES = {
-    "M": _dimension_vector(M=1), "L": _dimension_vector(L=1),
-    "T": _dimension_vector(T=1), "I": _dimension_vector(I=1),
-    "Theta": _dimension_vector(Theta=1), "theta": _dimension_vector(Theta=1),
-    "Θ": _dimension_vector(Theta=1), "Amount": _dimension_vector(Amount=1),
-    "Candela": _dimension_vector(Candela=1),
-    "kg": _dimension_vector(M=1), "g": _dimension_vector(M=1),
-    "m": _dimension_vector(L=1), "s": _dimension_vector(T=1),
-    "A": _dimension_vector(I=1), "K": _dimension_vector(Theta=1),
-    "mol": _dimension_vector(Amount=1), "cd": _dimension_vector(Candela=1),
-    "Hz": _dimension_vector(T=-1), "Bq": _dimension_vector(T=-1),
-    "N": _dimension_vector(M=1, L=1, T=-2),
-    "Pa": _dimension_vector(M=1, L=-1, T=-2),
-    "J": _dimension_vector(M=1, L=2, T=-2),
-    "W": _dimension_vector(M=1, L=2, T=-3),
-    "C": _dimension_vector(I=1, T=1),
-    "V": _dimension_vector(M=1, L=2, T=-3, I=-1),
-    "ohm": _dimension_vector(M=1, L=2, T=-3, I=-2),
-    "Ohm": _dimension_vector(M=1, L=2, T=-3, I=-2),
-    "Ω": _dimension_vector(M=1, L=2, T=-3, I=-2),
-    "S": _dimension_vector(M=-1, L=-2, T=3, I=2),
-    "F": _dimension_vector(M=-1, L=-2, T=4, I=2),
-    "Wb": _dimension_vector(M=1, L=2, T=-2, I=-1),
-    "Tesla": _dimension_vector(M=1, T=-2, I=-1),
-    "H": _dimension_vector(M=1, L=2, T=-2, I=-2),
-    "lm": _dimension_vector(Candela=1),
-    "lx": _dimension_vector(Candela=1, L=-2),
-    "Gy": _dimension_vector(L=2, T=-2), "Sv": _dimension_vector(L=2, T=-2),
-    "kat": _dimension_vector(Amount=1, T=-1),
-    "liter": _dimension_vector(L=3), "litre": _dimension_vector(L=3),
-    "l": _dimension_vector(L=3),
-    "min": _dimension_vector(T=1), "h": _dimension_vector(T=1),
-    "eV": _dimension_vector(M=1, L=2, T=-2),
-    "cal": _dimension_vector(M=1, L=2, T=-2),
-    "bar": _dimension_vector(M=1, L=-1, T=-2),
-    "atm": _dimension_vector(M=1, L=-1, T=-2),
-    "km": _dimension_vector(L=1), "cm": _dimension_vector(L=1),
-    "mm": _dimension_vector(L=1), "um": _dimension_vector(L=1),
-    "µm": _dimension_vector(L=1), "μm": _dimension_vector(L=1),
-    "nm": _dimension_vector(L=1), "Å": _dimension_vector(L=1),
-    "ms": _dimension_vector(T=1), "us": _dimension_vector(T=1),
-    "µs": _dimension_vector(T=1), "μs": _dimension_vector(T=1),
-    "ns": _dimension_vector(T=1), "mg": _dimension_vector(M=1),
-    "kPa": _dimension_vector(M=1, L=-1, T=-2),
-    "MPa": _dimension_vector(M=1, L=-1, T=-2),
-    "kJ": _dimension_vector(M=1, L=2, T=-2),
-    "kW": _dimension_vector(M=1, L=2, T=-3),
-    "mV": _dimension_vector(M=1, L=2, T=-3, I=-1),
-    "kV": _dimension_vector(M=1, L=2, T=-3, I=-1),
-    "mA": _dimension_vector(I=1), "kA": _dimension_vector(I=1),
-    "rad": {}, "sr": {}, "percent": {},
-}
 DIMENSION_TOKEN = re.compile(
-    r"(?P<base>" + "|".join(re.escape(alias) for alias in
-                               sorted(DIMENSION_ALIASES, key=len, reverse=True)) + r")"
+    r"(?P<base>Theta|theta|Θ|M|L|T|I)"
     r"(?:\s*\^\s*(?P<power>\([+-]?\d+(?:/\d+)?\)|[+-]?\d+(?:/\d+)?))?"
 )
 NORMALIZATION_NOTE = (
     r"希腊命令去掉反斜线，Unicode 希腊字母转命令名，"
-    r"\psi_0 / x_{max} 归一为 psi_0 / x_max，Unicode 希腊变体字母也归一到命令名。"
+    r"\psi_0 / x_{max} 归一为 psi_0 / x_max。"
     "连续拉丁字母作为一个标识符，请用空格或 * 显式分隔乘积。"
     "简单下标作为符号的一部分，复杂下标保留花括号，需为计算另设别名。"
     "pi/e 为无量纲常量。提取属于词法辅助，未知命令名保留供消歧。"
@@ -188,7 +124,7 @@ def _read_subscript(text: str, start: int) -> tuple[str, int]:
         if re.fullmatch(r"[A-Za-z0-9]+", normalized):
             return "_" + normalized, end
         return "_{" + raw + "}", end
-    match = re.match(r"\\[A-Za-z]+|[A-Za-z0-9]+|[α-ωΑ-Ωϑϕϖϱϵϰς]", text[position:])
+    match = re.match(r"\\[A-Za-z]+|[A-Za-z0-9]+|[α-ωΑ-Ω]", text[position:])
     if match is None:
         return "", start
     raw = match.group()
@@ -326,10 +262,7 @@ def check_brackets(formula: str) -> dict[str, Any]:
 
 
 def parse_dimension(text: str) -> Dimension:
-    """解析七个 SI 基量及常见单位的整数/简单分数指数。
-
-    单位换算比例不影响量纲，因而 kg 与 g、J 与 eV 使用相同向量。
-    """
+    """解析 M L T I Theta 的整数/简单分数指数，1/dimensionless 表示无量纲。"""
     _require_text(text, "量纲")
     text = text.strip()
     if text in {"1", "dimensionless"}:
@@ -339,23 +272,22 @@ def parse_dimension(text: str) -> Dimension:
     while position < len(text):
         match = DIMENSION_TOKEN.match(text, position)
         if match is None:
-            raise FormulaError(
-                f"量纲串位置 {position + 1} 非法，支持 M/L/T/I/Theta/Amount/Candela、常见 SI 单位和简单分数指数"
-            )
+            raise FormulaError(f"量纲串位置 {position + 1} 非法，支持 M/L/T/I/Theta 和简单分数指数")
         base = match.group("base")
+        if base in {"theta", "Θ"}:
+            base = "Theta"
         power_text = (match.group("power") or "1").strip("()")
         try:
             power = Fraction(power_text)
         except (ValueError, ZeroDivisionError) as error:
             raise FormulaError(f"量纲指数 {power_text} 非法，分母须为非零整数") from error
-        for base_dimension, base_power in DIMENSION_ALIASES[base].items():
-            dimension[base_dimension] = dimension.get(base_dimension, Fraction(0)) + base_power * power
+        dimension[base] = dimension.get(base, Fraction(0)) + power
         position = match.end()
         if position == len(text):
             break
-        separator = re.match(r"\s*(?:\*|·|×)\s*|\s+", text[position:])
+        separator = re.match(r"\s*\*\s*|\s+", text[position:])
         if separator is None:
-            raise FormulaError(f"量纲串位置 {position + 1} 需要空格、*、· 或 × 分隔")
+            raise FormulaError(f"量纲串位置 {position + 1} 需要空格或 * 分隔")
         position += len(separator.group())
         if position == len(text):
             raise FormulaError("量纲串以乘号结尾")
