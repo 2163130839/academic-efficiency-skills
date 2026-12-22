@@ -167,3 +167,4 @@ python3 scripts/formula_check.py \
 2. **逐公式最小闭环**：每条公式只写五件套——结构化表达式（LaTeX，保留分式/上下标层级）、`source_id` 原样引用、符号表（定义与位置对齐原文，原文未定义写 `unknown`，不凭常识补）、量纲三态（`pass`/`fail`/`unknown`，附两侧量纲）、数值验算（优先用论文给值，脚本输出为准；自选值必须标注为示例）。推导步骤只写关键变形与前提，不复述教材。
 3. **无公式分支判定**：材料无公式表示或无可复算数据时，`status` 写 `insufficient_evidence`（部分可核对写 `partial`），只核对材料明确给出的指标与条件，逐条列缺失对象；绝不反推公式、不按学科标签补写。
 4. **篇幅纪律**：每段结论先行、证据紧随；同一事实只出现一次；示例与误读只保留与本案例符号直接相关的条目。宁可短而字段全，不要长而漏字段。
+5. **MathML 一次取证**：对两个 XML 一次运行 `scripts/mathml_extract.py`，核对 `summary.total` 与 `summary.unique`，跨文件重复只计一次；把每条公式的 `symbols` 当符号表清单，逐项标注已有来源或 `unknown`；把 `warnings` 写入 `uncertainty`。若 `alttext` 与渲染结构冲突，以结构为准并注明冲突。输出保持 `files` 文件列表并附 `summary`。

@@ -11,11 +11,11 @@ python3 -m unittest discover -s tests -v
 关键输出来自 `unittest -v`。
 
 ```text
-Ran 28 tests in 2.543s
+Ran 38 tests
 OK
 ```
 
-退出码为 `0`，通过 `28` 个测试。
+退出码为 `0`，通过 `38` 个测试。
 
 ## 三份示例及配套检查
 
@@ -375,14 +375,14 @@ python3 scripts/formula_check.py \
 
 ## 包体统计
 
-统计日期为 2026-12-15。以下 `find` 统计当前目录内所有普通文件的字节数，递归时排除 `.git` 和所有 `__pycache__` 目录。统计包括本记录文件本身，不包含目录元数据。
+统计日期为 2026-12-22。以下 `find` 统计当前目录内所有普通文件的字节数，递归时排除 `.git` 和所有 `__pycache__` 目录。统计包括本记录文件本身，不包含目录元数据。
 
 ```bash
 find . -type d \( -name .git -o -name __pycache__ \) -prune -o -type f -printf '%s\n' | awk '{n+=$1} END {printf "%.0f\n", n}'
 ```
 
-统计结果为 `90834` 字节（约 `0.0908` MB，按 1 MB = 1,000,000 字节），低于 1 MB。包内文件须为 UTF-8 纯文本。
+统计结果为 `119032` 字节（约 `0.1190` MB，按 1 MB = 1,000,000 字节），低于 1 MB。包内文件须为 UTF-8 纯文本。
 
-## 2026-12-15 固定案例适配试跑（等价输入，非固定案例原文）
-按出版商 MathML 案例形态构造 source-formulas.xml 等价输入试跑 `scripts/mathml_extract.py`：提取 1 条公式，source_id=eq-3，latex_like={E}_{k}=\frac{{p}^{2}}{2m}，结构计数含 mfrac/msub/msup；无公式文件返回空列表（缺失分支走 partial/insufficient_evidence，不反推不填 0）。
-unittest：30/30 全过（新增 test_mathml_extract.py 2 项）。
+## 2026-12-22 固定案例 MathML 适配试跑（等价输入，非固定案例原文）
+按出版商 MathML 案例形态构造 source-formulas.xml 等价输入试跑 `scripts/mathml_extract.py`：提取分式、上下标、希腊字母和矩阵，记录 source_id、symbols、warnings，并对两个文件的同源公式标记 duplicate_of、汇总 total/unique；无公式文件返回空列表（缺失分支走 partial/insufficient_evidence，不反推不填 0）。
+unittest：38/38 全过（新增 test_mathml_extract.py 8 项）。
