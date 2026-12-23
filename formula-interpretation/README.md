@@ -1,6 +1,6 @@
 # Formula Interpretation（公式解读）
 
-这是玻尔 AI 产品挑战赛专用的纯文本 Skill 包。它把公式的词法检查、括号配平、量纲代数和安全数值算例交给本地标准库脚本，把语义解释交给调用它的语言模型。
+这是玻尔 AI 产品挑战赛专用的纯文本 Skill 包。它把公式的词法检查、括号配平、量纲代数、安全数值算例、报告值对账和中心差分敏感度交给本地标准库脚本，把语义解释交给调用它的语言模型。
 
 ## 挑战信息与诚实标注
 
@@ -16,7 +16,7 @@ Skill 保持小而专，确定性计算交给脚本，LLM 只负责解读，量�
 
 | 评分项 | 本包对应内容 |
 | --- | --- |
-| 实际效果 40 | `scripts/formula_check.py` 覆盖符号提取、括号、量纲、AST 安全求值和 CLI，`SKILL.md` 规定完整解读流程 |
+| 实际效果 40 | `scripts/formula_check.py` 覆盖符号提取、括号、量纲、AST 安全求值、报告值对账、中心差分敏感度和 CLI，`SKILL.md` 规定完整解读流程 |
 | 输出质量 25 | 固定八段输出结构，符号含单位，报告量纲两侧，解释极限、误读和相关公式，Markdown/JSON 同源 |
 | 技术实现 15 | Python 标准库零第三方依赖，拒绝 `eval`/`exec`，类型标注、docstring、明确错误和退出码 |
 | 文档 10 | 中文入口、参考表、模式识别、误读清单、三个可复跑案例、真实测试记录 |
@@ -26,7 +26,7 @@ Skill 保持小而专，确定性计算交给脚本，LLM 只负责解读，量�
 ## 文件清单
 
 - `SKILL.md`：触发条件、输入契约、八段输出和五步工作流。
-- `scripts/formula_check.py`：可导入的检查模块与命令行工具，纯 Python 标准库。
+- `scripts/formula_check.py`：可导入的检查模块与命令行工具，含报告值对账和数值敏感度，纯 Python 标准库。
 - `scripts/mathml_extract.py`：提取 MathML 结构、LaTeX 映射、来源 ID、符号、警告和跨文件重复摘要。
 - `references/dimension-table.md`：常见物理量、SI 单位和五基量纲。
 - `references/formula-patterns.md`：指数、幂律、守恒、贝叶斯、PDE 和本征方程模式。
@@ -34,7 +34,7 @@ Skill 保持小而专，确定性计算交给脚本，LLM 只负责解读，量�
 - `examples/01-schrodinger-equation.md`：定态薛定谔方程的无限深势阱案例。
 - `examples/02-bayes-theorem.md`：医学检测的贝叶斯后验案例。
 - `examples/03-arrhenius-equation.md`：阿伦尼乌斯温度倍率案例。
-- `tests/test_formula_check.py`：`unittest` 测试、黄金数值和 CLI 回归。
+- `tests/test_formula_check.py`：44 项 `unittest` 测试、黄金数值和 CLI 回归，覆盖对账与敏感度边界。
 - `tests/test_mathml_extract.py`：MathML 映射、结构提取、来源追溯和去重回归。
 - `test-records.md`：真实运行命令、摘录、测试数量和包体统计。
 
@@ -54,6 +54,8 @@ python3 scripts/formula_check.py \
 ```
 
 只要 JSON 机器结果时使用 `--format json`，只看人读报告时使用 `--format markdown`。默认值为 `both`，先输出 Markdown，再输出同一份报告的 JSON。
+
+用 `--reported 9 --tolerance 0.01` 对账论文报告值；用 `--sensitivity v` 输出中心差分偏导和弹性，结果同时进入 JSON 与 Markdown。
 
 运行全部测试：
 
@@ -81,6 +83,6 @@ from scripts.formula_check import (
 - 简单下标会并入变量名，例如 `\psi_0` 归一为 `psi_0`、`x_{max}` 归一为 `x_max`。复杂下标会保留其文本，需在上下文中确认变量含义。
 - 未知符号量纲会列出 `unknown` 并要求补充信息。量纲不一致、括号错误、除零、非法语法和安全白名单之外的 AST 节点都会报告错误并返回非零退出码。
 - 纯数学和统计公式按 `dimensionless` 处理，同时检查概率范围、归一化、对数输入等一致性。脚本不替代定理证明、符号积分、单位换算器或实验测量。
-- 语言模型负责面向用户的解释。它必须引用脚本真实输出，不得凭心算改写数值，也不得编造出处、作者、年份或固定案例来源。
+- 数值算例支持报告值对账（`--reported`，默认相对容差 `0.01`）和中心差分敏感度（`--sensitivity`）；语言模型必须原样引用 `verdict`、误差、偏导和弹性，不得凭心算改写数值，也不得编造出处、作者、年份或固定案例来源。
 - 示例数据和数字仅服务于可复跑演示；固定案例适配不把演示结果冒充官方结果。
 

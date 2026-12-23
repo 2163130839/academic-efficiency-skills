@@ -535,6 +535,111 @@ def _json_object(text: str, label: str) -> dict[str, Any]:
     return result
 
 
+def _cli_number(text: str, label: str, nonnegative: bool = False) -> float:
+    try:
+        value = float(text)
+    except ValueError as error:
+        raise FormulaError(f"{label}必须是有限实数") from error
+    number = _finite_number(value, label)
+    if nonnegative and number < 0:
+        raise FormulaError(f"{label}不能为负数")
+    return number
+
+
+def _reconcile(reported: float | None, computed: float | None,
+               tolerance: float | None, message: str | None = None) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "reported": reported, "computed": computed, "abs_error": None,
+        "rel_error": None, "verdict": "undetermined", "tolerance": tolerance,
+    }
+    if message is not None:
+        result["message"] = message
+        return result
+    if computed is None:
+        result["message"] = "数值求值失败，无法对账"
+        return result
+    difference = abs(computed - reported)
+    if math.isfinite(difference):
+        result["abs_error"] = difference
+    else:
+        result["message"] = "绝对误差超出有限浮点范围"
+        result["verdict"] = "mismatch"
+        return result
+    if reported == 0:
+        result["rel_error_note"] = "reported 为 0，rel_error 未定义"
+        result["note"] = result["rel_error_note"]
+        result["verdict"] = "match" if difference == 0 else "mismatch"
+        return result
+    relative_error = difference / abs(reported)
+    if math.isfinite(relative_error):
+        result["rel_error"] = relative_error
+    else:
+        result["rel_error_note"] = "rel_error 超出有限浮点范围"
+    result["verdict"] = "match" if relative_error <= tolerance else "mismatch"
+    return result
+
+
+def _sensitivity(expression: str, values: dict[str, Any] | None,
+                 computed: float | None, names_text: str,
+                 evaluation_error: str | None = None) -> dict[str, Any]:
+    relative_step = 1e-6
+    zero_step = 1e-6
+    variables: dict[str, dict[str, Any]] = {}
+    for raw_name in names_text.split(","):
+        name = raw_name.strip()
+        entry: dict[str, Any] = {"status": "error"}
+        if not name or not name.isidentifier():
+            entry["message"] = f"变量名 {name!r} 不是有效标识符"
+        elif values is None:
+            entry["message"] = evaluation_error or "数值表不可用"
+        elif name not in values:
+            entry["message"] = f"变量 {name} 不在 values 中"
+        elif computed is None:
+            entry["message"] = evaluation_error or "基准表达式求值失败"
+        else:
+            try:
+                value = _finite_number(values[name], f"变量 {name}")
+                step = abs(value) * relative_step if value != 0 else zero_step
+                if step == 0 or value + step == value or value - step == value:
+                    raise FormulaError(f"变量 {name} 的有限差分步长无法表示")
+                plus_values = dict(values)
+                minus_values = dict(values)
+                plus_values[name] = value + step
+                minus_values[name] = value - step
+                plus_result = safe_eval(expression, plus_values)
+                minus_result = safe_eval(expression, minus_values)
+                derivative = _finite_number(
+                    (plus_result - minus_result) / (2 * step), f"变量 {name} 的偏导近似"
+                )
+                entry.update({"status": "pass", "step": step, "derivative": derivative})
+                if value == 0 or computed == 0:
+                    causes = []
+                    if value == 0:
+                        causes.append("x=0")
+                    if computed == 0:
+                        causes.append("f=0")
+                    entry["elasticity"] = None
+                    entry["elasticity_note"] = "elasticity 未定义：" + "、".join(causes)
+                else:
+                    elasticity = (value / computed) * derivative
+                    if math.isfinite(elasticity):
+                        entry["elasticity"] = elasticity
+                    else:
+                        entry["elasticity"] = None
+                        entry["elasticity_note"] = "elasticity 超出有限浮点范围"
+            except FormulaError as error:
+                entry["message"] = str(error)
+        variables[name] = entry
+    return {
+        "method": "central_difference",
+        "method_description": "(f(x+h)-f(x-h))/(2h)",
+        "step": {"relative": relative_step, "zero_absolute": zero_step},
+        "relative_step": relative_step,
+        "zero_absolute_step": zero_step,
+        "variables": variables,
+    }
+
+
 def _markdown(report: dict[str, Any]) -> str:
     """生成与 JSON 同源的简洁人读报告。"""
     lines = ["# 公式检查", "", "## 符号列表", "",
@@ -550,6 +655,15 @@ def _markdown(report: dict[str, Any]) -> str:
     lines.extend(["", "## 数值结果", "", report["numeric"]["status"]])
     if "value" in report["numeric"]:
         lines.extend(["", f"`{report['numeric']['expression']}` = `{report['numeric']['value']!r}`"])
+    reconciliation = report["numeric"].get("reconciliation")
+    if reconciliation is not None:
+        lines.extend(["", "对账：" + json.dumps(reconciliation, ensure_ascii=False, allow_nan=False)])
+    sensitivity = report.get("sensitivity")
+    if sensitivity is not None:
+        lines.extend(["", "## 数值敏感度"])
+        lines.append(f"方法 `{sensitivity['method']}`（{sensitivity['method_description']}），步长 `{json.dumps(sensitivity['step'], ensure_ascii=False)}`")
+        for name, result in sensitivity["variables"].items():
+            lines.append(f"- `{name}`：{json.dumps(result, ensure_ascii=False, allow_nan=False)}")
     if report["errors"]:
         lines.extend(["", "## 错误", ""])
         lines.extend(f"- {error}" for error in report["errors"])
@@ -565,6 +679,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--symbol-dims", help='JSON 量纲表，例如 {"m":"M","c":"L T^-1"}')
     parser.add_argument("--expr", help="待数值求值的安全实数表达式")
     parser.add_argument("--values", help="JSON 数值表，--expr 存在时可省略为空对象")
+    parser.add_argument("--reported", help="论文或来源报告的数值，用于与计算值对账")
+    parser.add_argument("--tolerance", help="相对容差，默认 0.01；须与 --reported 配合")
+    parser.add_argument("--sensitivity", help="逗号分隔的变量名，计算中心差分偏导与弹性")
     parser.add_argument("--format", choices=("markdown", "json", "both"), default="both",
                         help="默认 both，先 Markdown 后 JSON 代码块")
     arguments = parser.parse_args(argv)
@@ -574,7 +691,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--lhs-dim、--rhs-expr、--symbol-dims 必须同时提供")
     if arguments.values is not None and arguments.expr is None:
         parser.error("--values 需要配合 --expr")
-    if arguments.formula is None and arguments.rhs_expr is None and arguments.expr is None:
+    if (arguments.formula is None and arguments.rhs_expr is None and arguments.expr is None
+            and arguments.reported is None and arguments.tolerance is None
+            and arguments.sensitivity is None):
         parser.error("至少提供 --formula、完整量纲参数或 --expr 中的一项")
     report: dict[str, Any] = {
         "formula": arguments.formula, "symbols": [], "normalization": NORMALIZATION_NOTE,
@@ -603,16 +722,89 @@ def main(argv: Sequence[str] | None = None) -> int:
                 report["dimensions"]["unknown"] = error.unknown
             report["errors"].append(str(error))
     if arguments.expr is not None:
+        values: dict[str, Any] | None = None
+        result: float | None = None
+        evaluation_error: str | None = None
         try:
             values = _json_object(arguments.values or "{}", "--values")
             result = safe_eval(arguments.expr, values)
             report["numeric"] = {"status": "pass", "expression": arguments.expr,
                                  "values": values, "value": result}
         except FormulaError as error:
+            evaluation_error = str(error)
             report["numeric"] = {"status": "error", "message": str(error)}
             if isinstance(error, UnknownSymbolError):
                 report["numeric"]["unknown"] = error.unknown
             report["errors"].append(str(error))
+        reported: float | None = None
+        tolerance: float | None = 0.01
+        reported_error: str | None = None
+        tolerance_error: str | None = None
+        if arguments.reported is not None:
+            try:
+                reported = _cli_number(arguments.reported, "--reported")
+            except FormulaError as error:
+                reported_error = str(error)
+                report["errors"].append(reported_error)
+        if arguments.tolerance is not None:
+            try:
+                tolerance = _cli_number(arguments.tolerance, "--tolerance", nonnegative=True)
+            except FormulaError as error:
+                tolerance = None
+                tolerance_error = str(error)
+                report["errors"].append(tolerance_error)
+        if arguments.tolerance is not None and arguments.reported is None:
+            report["errors"].append("--tolerance 需要配合 --reported")
+        if arguments.reported is not None:
+            if reported_error or tolerance_error:
+                report["numeric"]["reconciliation"] = _reconcile(
+                    reported, result, tolerance, reported_error or tolerance_error
+                )
+            else:
+                reconciliation = _reconcile(reported, result, tolerance)
+                report["numeric"]["reconciliation"] = reconciliation
+                if reconciliation["verdict"] == "mismatch":
+                    report["errors"].append("报告值与计算值不匹配")
+        if arguments.sensitivity is not None:
+            report["sensitivity"] = _sensitivity(
+                arguments.expr, values, result, arguments.sensitivity, evaluation_error
+            )
+            for name, sensitivity in report["sensitivity"]["variables"].items():
+                if sensitivity["status"] == "error":
+                    report["errors"].append(
+                        f"敏感度变量 {name!r} 失败：{sensitivity['message']}"
+                    )
+    elif arguments.reported is not None or arguments.tolerance is not None:
+        reported_error = None
+        tolerance_error = None
+        if arguments.reported is not None:
+            try:
+                _cli_number(arguments.reported, "--reported")
+            except FormulaError as error:
+                reported_error = str(error)
+                report["errors"].append(reported_error)
+        if arguments.tolerance is not None:
+            try:
+                _cli_number(arguments.tolerance, "--tolerance", nonnegative=True)
+            except FormulaError as error:
+                tolerance_error = str(error)
+                report["errors"].append(tolerance_error)
+            if arguments.reported is None:
+                report["errors"].append("--tolerance 需要配合 --reported")
+        if arguments.reported is not None:
+            report["errors"].append("--reported 需要配合 --expr")
+    if arguments.sensitivity is not None and arguments.expr is None:
+        report["sensitivity"] = {
+            "method": "central_difference", "relative_step": 1e-6,
+            "zero_absolute_step": 1e-6,
+            "method_description": "(f(x+h)-f(x-h))/(2h)",
+            "step": {"relative": 1e-6, "zero_absolute": 1e-6},
+            "variables": {
+                name.strip(): {"status": "error", "message": "--sensitivity 需要配合 --expr 和 --values"}
+                for name in arguments.sensitivity.split(",")
+            },
+        }
+        report["errors"].append("--sensitivity 需要配合 --expr")
     if arguments.format in {"markdown", "both"}:
         print(_markdown(report))
     if arguments.format == "both":

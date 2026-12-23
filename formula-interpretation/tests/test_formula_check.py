@@ -11,7 +11,10 @@ import sys
 import unittest
 from fractions import Fraction
 
-from scripts.formula_check import (
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from formula_check import (
     FormulaError,
     UnknownSymbolError,
     check_brackets,
@@ -22,10 +25,6 @@ from scripts.formula_check import (
     parse_dimension,
     safe_eval,
 )
-
-
-ROOT = Path(__file__).resolve().parents[1]
-
 
 class SymbolTests(unittest.TestCase):
     """验证希腊字母、下标、标识符与结构命令的边界。"""
@@ -228,6 +227,87 @@ class CLITests(unittest.TestCase):
                 result = self.run_cli("--expr", "x", "--values", values, "--format", "json")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertTrue(result.stderr.strip())
+
+    def test_reconciliation_match(self) -> None:
+        result = self.run_cli("--expr", "2*x", "--values", '{"x":2}',
+                              "--reported", "4", "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        reconciliation = json.loads(result.stdout)["numeric"]["reconciliation"]
+        self.assertEqual(reconciliation["reported"], 4)
+        self.assertEqual(reconciliation["computed"], 4)
+        self.assertEqual(reconciliation["abs_error"], 0)
+        self.assertEqual(reconciliation["rel_error"], 0)
+        self.assertEqual(reconciliation["verdict"], "match")
+        self.assertEqual(reconciliation["tolerance"], 0.01)
+        markdown = self.run_cli("--expr", "2*x", "--values", '{"x":2}',
+                                "--reported", "4", "--format", "markdown")
+        self.assertEqual(markdown.returncode, 0, markdown.stderr)
+        self.assertIn("对账：", markdown.stdout)
+        self.assertIn('"verdict": "match"', markdown.stdout)
+
+    def test_reconciliation_mismatch(self) -> None:
+        result = self.run_cli("--expr", "2*x", "--values", '{"x":2}',
+                              "--reported", "5", "--tolerance", "0.01", "--format", "json")
+        self.assertNotEqual(result.returncode, 0)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["numeric"]["reconciliation"]["verdict"], "mismatch")
+        self.assertIn("报告值与计算值不匹配", report["errors"])
+
+    def test_reconciliation_reported_zero_and_invalid_inputs(self) -> None:
+        result = self.run_cli("--expr", "0", "--values", "{}", "--reported", "0",
+                              "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        reconciliation = json.loads(result.stdout)["numeric"]["reconciliation"]
+        self.assertIsNone(reconciliation["rel_error"])
+        self.assertEqual(reconciliation["verdict"], "match")
+        self.assertIn("reported 为 0", reconciliation["rel_error_note"])
+        for option, value in (("--tolerance", "-0.1"), ("--tolerance", "nan"),
+                              ("--reported", "nan")):
+            with self.subTest(option=option):
+                result = self.run_cli("--expr", "1", "--values", "{}", option, value,
+                                      "--format", "json")
+                self.assertNotEqual(result.returncode, 0)
+                report = json.loads(result.stdout)
+                self.assertTrue(report["errors"])
+
+    def test_sensitivity_known_function(self) -> None:
+        result = self.run_cli("--expr", "0.5*m*v**2", "--values", '{"m":2,"v":3}',
+                              "--sensitivity", "v", "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        sensitivity = json.loads(result.stdout)["sensitivity"]
+        self.assertEqual(sensitivity["method"], "central_difference")
+        self.assertEqual(sensitivity["method_description"], "(f(x+h)-f(x-h))/(2h)")
+        self.assertEqual(sensitivity["step"], {"relative": 1e-6, "zero_absolute": 1e-6})
+        self.assertEqual(sensitivity["relative_step"], 1e-6)
+        self.assertEqual(sensitivity["zero_absolute_step"], 1e-6)
+        variable = sensitivity["variables"]["v"]
+        self.assertEqual(variable["status"], "pass")
+        self.assertAlmostEqual(variable["derivative"], 6, places=8)
+        self.assertAlmostEqual(variable["elasticity"], 2, places=8)
+        self.assertEqual(variable["step"], 3e-6)
+
+    def test_sensitivity_missing_variable(self) -> None:
+        result = self.run_cli("--expr", "x**2", "--values", '{"x":2}',
+                              "--sensitivity", "x,missing", "--format", "json")
+        self.assertNotEqual(result.returncode, 0)
+        variable = json.loads(result.stdout)["sensitivity"]["variables"]["missing"]
+        self.assertEqual(variable["status"], "error")
+        self.assertIn("不在 values 中", variable["message"])
+        result = self.run_cli("--expr", "sqrt(x)", "--values", '{"x":-1}',
+                              "--sensitivity", "x", "--format", "json")
+        self.assertNotEqual(result.returncode, 0)
+        variable = json.loads(result.stdout)["sensitivity"]["variables"]["x"]
+        self.assertEqual(variable["status"], "error")
+        self.assertIn("数值域错误", variable["message"])
+
+    def test_sensitivity_zero_output_elasticity_is_null(self) -> None:
+        result = self.run_cli("--expr", "x-x", "--values", '{"x":2}',
+                              "--sensitivity", "x", "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        variable = json.loads(result.stdout)["sensitivity"]["variables"]["x"]
+        self.assertEqual(variable["status"], "pass")
+        self.assertIsNone(variable["elasticity"])
+        self.assertIn("f=0", variable["elasticity_note"])
 
     def test_help_defaults_and_missing_arguments(self) -> None:
         self.assertEqual(self.run_cli("--help").returncode, 0)
