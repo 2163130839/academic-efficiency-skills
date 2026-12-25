@@ -1,0 +1,19 @@
+{
+  "case_id": "synthetic-demo-only",
+  "hypothesis": "unknown; this file demonstrates config registration only",
+  "variables": {
+    "independent": "synthetic time index in example-input.csv",
+    "dependent": "synthetic mock_signal reading"
+  },
+  "controls": "unknown; all Control values in the synthetic example are false",
+  "steps": "unknown; no real experimental procedure is represented",
+  "parameters": {
+    "measurement_range": "unknown"
+  },
+  "resources": "unknown; no real equipment or materials are represented",
+  "interpretation_criteria": "Use script defaults for this demonstration only; not a scientific threshold",
+  "thresholds": {
+    "outlier_z_threshold": 3.5,
+    "iqr_multiplier": 1.5
+  }
+}

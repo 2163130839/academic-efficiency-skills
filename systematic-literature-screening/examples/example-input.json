@@ -1,0 +1,155 @@
+{
+  "synthetic": true,
+  "protocol": {
+    "version": "v1-synthetic",
+    "research_question": "Do synthetic adult studies report nutrient or vaccine outcomes?",
+    "databases": ["SyntheticIndex"],
+    "fields": ["title", "abstract"],
+    "date_from": 2015,
+    "date_to": 2026,
+    "languages": ["en", "zh"],
+    "query": "(adult OR adults) AND (nutrient OR vaccine)",
+    "searched_on": "2026-12-24"
+  },
+  "include_criteria": [
+    {
+      "code": "INC-POP",
+      "description": "Adult participants are represented.",
+      "keywords_any": ["adult", "adults"],
+      "keywords_all": []
+    },
+    {
+      "code": "INC-TOPIC",
+      "description": "Nutrient or vaccine topic is represented.",
+      "keywords_any": ["nutrient", "vaccine"],
+      "keywords_all": []
+    }
+  ],
+  "exclude_criteria": [
+    {
+      "code": "EXC-ANIMAL",
+      "description": "Animal-only evidence is excluded.",
+      "keywords_any": ["animal"],
+      "keywords_all": []
+    }
+  ],
+  "records": [
+    {
+      "id": "r1",
+      "title": "Synthetic Nutrient Trial in Adults",
+      "abstract": "This synthetic study evaluates nutrient supplementation in adults. The results are illustrative.",
+      "doi": "10.1000/SYN-001",
+      "year": 2020,
+      "language": "en",
+      "source": "SyntheticIndex",
+      "version_type": "journal",
+      "reviewer_a": "include",
+      "reviewer_b": "include",
+      "arbitration": null
+    },
+    {
+      "id": "r2",
+      "title": "Synthetic Nutrient Trial in Adults",
+      "abstract": "",
+      "doi": "https://doi.org/10.1000/syn-001",
+      "year": 2020,
+      "language": "en",
+      "source": "SyntheticIndex",
+      "version_type": "journal",
+      "reviewer_a": null,
+      "reviewer_b": null,
+      "arbitration": null
+    },
+    {
+      "id": "r3",
+      "title": "Synthetic Vaccine Response Study",
+      "abstract": "This synthetic vaccine study reports adult immune response. It is a fabricated example for screening.",
+      "doi": "10.1000/SYN-PRE",
+      "year": 2021,
+      "language": "en",
+      "source": "SyntheticIndex",
+      "version_type": "preprint",
+      "reviewer_a": "include",
+      "reviewer_b": "exclude",
+      "arbitration": "include"
+    },
+    {
+      "id": "r4",
+      "title": "Synthetic Vaccine Response Study",
+      "abstract": "This synthetic vaccine study reports adult immune response. It is a fabricated example for screening.",
+      "doi": "10.1000/SYN-JOURNAL",
+      "year": 2021,
+      "language": "en",
+      "source": "SyntheticIndex",
+      "version_type": "journal",
+      "reviewer_a": "include",
+      "reviewer_b": "exclude",
+      "arbitration": "include"
+    },
+    {
+      "id": "r5",
+      "title": "Synthetic Evidence Record",
+      "abstract": "",
+      "doi": "10.1000/SYN-005",
+      "year": 2020,
+      "language": "en",
+      "source": "SyntheticIndex",
+      "version_type": "unknown",
+      "reviewer_a": null,
+      "reviewer_b": null,
+      "arbitration": null
+    },
+    {
+      "id": "r6",
+      "title": "Synthetic Nutrient Study in Adults Abroad",
+      "abstract": "This synthetic nutrient study includes adults. It falls outside the configured date window.",
+      "doi": "10.1000/SYN-006",
+      "year": 2010,
+      "language": "en",
+      "source": "SyntheticIndex",
+      "version_type": "journal",
+      "reviewer_a": null,
+      "reviewer_b": null,
+      "arbitration": null
+    },
+    {
+      "id": "r7",
+      "title": "Synthetic Nutrient Study in Adults",
+      "abstract": "This synthetic nutrient study includes adults. It uses a language outside the configured set.",
+      "doi": "10.1000/SYN-007",
+      "year": 2020,
+      "language": "fr",
+      "source": "SyntheticIndex",
+      "version_type": "journal",
+      "reviewer_a": null,
+      "reviewer_b": null,
+      "arbitration": null
+    },
+    {
+      "id": "r8",
+      "title": "Synthetic Animal Nutrient Model",
+      "abstract": "This synthetic animal model tests a nutrient formulation. It has no adult participants.",
+      "doi": "10.1000/SYN-008",
+      "year": 2022,
+      "language": "en",
+      "source": "SyntheticIndex",
+      "version_type": "journal",
+      "reviewer_a": null,
+      "reviewer_b": null,
+      "arbitration": null
+    },
+    {
+      "id": "r9",
+      "title": "Synthetic Nutrient Adult Cohort",
+      "abstract": "This synthetic adult nutrient study describes a cohort. The numbers are illustrative.",
+      "doi": "10.1000/SYN-009",
+      "year": 2022,
+      "language": "en",
+      "source": "SyntheticIndex",
+      "version_type": "journal",
+      "reviewer_a": "include",
+      "reviewer_b": "maybe",
+      "arbitration": null
+    }
+  ]
+}

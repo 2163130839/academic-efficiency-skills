@@ -1,0 +1,13 @@
+Metric,Time,Reading,Unit,Batch,Channel,Sample,Condition,Control,source_file,sheet,cell
+mock_signal,1,2,a.u.,batch-A,ch-1,s01,baseline,false,synthetic-example.xlsx,Readouts,A2
+mock_signal,2,3,a.u.,batch-A,ch-1,s02,baseline,false,synthetic-example.xlsx,Readouts,A3
+mock_signal,3,4,a.u.,batch-A,ch-1,s03,baseline,false,synthetic-example.xlsx,Readouts,A4
+mock_signal,4,5,a.u.,batch-A,ch-1,s04,baseline,false,synthetic-example.xlsx,Readouts,A5
+mock_signal,5,6,a.u.,batch-A,ch-1,s05,baseline,false,synthetic-example.xlsx,Readouts,A6
+mock_signal,6,7,a.u.,batch-A,ch-1,s06,baseline,false,synthetic-example.xlsx,Readouts,A7
+mock_signal,7,8,a.u.,batch-A,ch-1,s07,baseline,false,synthetic-example.xlsx,Readouts,A8
+mock_signal,8,9,a.u.,batch-A,ch-1,s08,baseline,false,synthetic-example.xlsx,Readouts,A9
+mock_signal,9,80,a.u.,batch-B,ch-2,s09,baseline,false,synthetic-example.xlsx,Readouts,A10
+mock_signal,10,11,a.u.,batch-B,ch-2,s10,baseline,false,synthetic-example.xlsx,Readouts,A11
+mock_signal,11,12,a.u.,batch-B,ch-2,s11,baseline,false,synthetic-example.xlsx,Readouts,A12
+mock_signal,12,13,a.u.,batch-B,ch-2,s12,baseline,false,synthetic-example.xlsx,Readouts,A13

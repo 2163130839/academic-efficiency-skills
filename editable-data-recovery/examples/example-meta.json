@@ -1,0 +1,22 @@
+{
+  "title": "自造示例：y = 2x（非实验数据）",
+  "x_axis": {
+    "label": "x（自造单位）",
+    "range": [0, 10],
+    "scale": "linear",
+    "ticks": [0, 2, 4, 6, 8, 10]
+  },
+  "y_axis": {
+    "label": "y（自造单位）",
+    "min": 0,
+    "max": 20,
+    "type": "linear",
+    "ticks": [0, 5, 10, 15, 20]
+  },
+  "plot_area": {"left": 40, "right": 340, "top": 20, "bottom": 260},
+  "color_tolerance": 90,
+  "chart_type": "line",
+  "series": [
+    {"name": "自造红线 y=2x", "color": "#ff0000", "type": "line"}
+  ]
+}

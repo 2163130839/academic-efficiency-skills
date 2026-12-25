@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "objective": "synthetic：在虚拟光学台架中比较模拟剂量与读数延迟对归一化信号的影响；不是实际实验规程。",
+  "hypothesis": "synthetic：在固定虚拟环境温度下，模拟剂量与归一化信号存在可检验的关联，且该关联可能随读数延迟变化；不预言实测结果。",
+  "variables": [
+    {"name": "模拟剂量", "role": "independent", "operational_definition": "仿真输入字段 dose 的数值；各水平仅用于软件演示", "measurement": "读取虚拟台架输入日志", "unit": "a.u.", "range": [0, 10]},
+    {"name": "读数延迟", "role": "independent", "operational_definition": "仿真事件开始至读取信号的虚拟间隔", "measurement": "读取虚拟事件时间戳之差", "unit": "min", "range": [5, 10]},
+    {"name": "归一化信号", "role": "dependent", "operational_definition": "记录器输出的无量纲信号字段，不预填任何观测值", "measurement": "导出模拟记录器原始字段", "unit": "ratio", "range": [0, 2]},
+    {"name": "环境温度", "role": "controlled", "operational_definition": "虚拟环境模块设置值，所有组合保持一致", "measurement": "检查模拟环境日志", "unit": "degC", "range": [20, 30]},
+    {"name": "运行批次", "role": "confounder", "operational_definition": "仿真运行的批次索引；随机化顺序并保留批次标记", "measurement": "读取批次日志中的索引", "unit": "index", "range": [1, 2]}
+  ],
+  "controls": [
+    {"type": "blank", "description": "synthetic：不加入信号对象的空白虚拟槽位", "excludes": "排除模拟记录链路的背景偏置"},
+    {"type": "positive", "description": "synthetic：由案例定义的参考信号对象，仅作为检查输入", "excludes": "区分记录链路失效与目标对象无响应；不保证真实阳性结果"},
+    {"type": "negative", "description": "synthetic：保持处理步骤但不施加目标模拟剂量的对象", "excludes": "排除时间漂移和处理过程导致的非目标变化"},
+    {"type": "dose_gradient", "description": "synthetic：按 factors 中的模拟剂量水平建立梯度", "excludes": "检查单一水平的偶然差异，不能单独排除批次混杂"}
+  ],
+  "steps": [
+    {
+      "id": "s1", "name": "synthetic：初始化虚拟环境", "duration_min": 20, "depends_on": [],
+      "equipment": [{"name": "虚构环境模块", "model": "SYNTH-ENV-01（虚构）", "range": [18, 35], "unit": "degC"}],
+      "materials": [{"name": "虚拟校准片", "spec": "synthetic 软件计费条目，非真实物料", "quantity": 1, "unit_price": 120, "currency": "CNY"}],
+      "parameters": [{"name": "环境温度", "value": 25, "unit": "degC", "allowed": [20, 30], "source": "预实验（synthetic：本示例人为设定，非真实预实验）"}]
+    },
+    {
+      "id": "s2", "name": "synthetic：配置虚拟观测单元", "duration_min": 40, "depends_on": ["s1"],
+      "equipment": [{"name": "虚构剂量输入器", "model": "SYNTH-DOSE-01（虚构）", "range": [0, 12], "unit": "a.u."}],
+      "materials": [{"name": "虚拟反应片", "spec": "synthetic 软件计费条目，含演示用参考槽位；非真实采购清单", "quantity": 24, "unit_price": 5, "currency": "CNY"}],
+      "parameters": [{"name": "代表性模拟剂量", "value": 1, "unit": "a.u.", "allowed": [0, 10], "source": "预实验（synthetic：本示例人为设定，非真实预实验）"}]
+    },
+    {
+      "id": "s3", "name": "synthetic：校验虚拟读数链路", "duration_min": 30, "depends_on": ["s1"],
+      "equipment": [{"name": "虚构光学记录器", "model": "SYNTH-READ-01（虚构）", "range": [350, 700], "unit": "nm"}],
+      "materials": [{"name": "虚拟参考片", "spec": "synthetic 软件计费条目，非真实物料", "quantity": 2, "unit_price": 30, "currency": "CNY"}],
+      "parameters": [{"name": "模拟波长", "value": 450, "unit": "nm", "allowed": [400, 500], "source": "设备手册（synthetic：虚构模块约定，非真实厂商资料）"}]
+    },
+    {
+      "id": "s4", "name": "synthetic：读取并归档模拟信号", "duration_min": 50, "depends_on": ["s2", "s3"],
+      "equipment": [{"name": "虚构事件计时器", "model": "SYNTH-TIMER-01（虚构）", "range": [0, 60], "unit": "min"}],
+      "materials": [{"name": "虚拟归档介质", "spec": "synthetic 软件计费条目，非真实物料", "quantity": 1, "unit_price": 20, "currency": "CNY"}],
+      "parameters": [{"name": "代表性读数延迟", "value": 10, "unit": "min", "allowed": [5, 10], "source": "预实验（synthetic：本示例人为设定，非真实预实验）"}]
+    }
+  ],
+  "constraints": {"total_time_min": 180, "budget": 500, "currency": "CNY", "sample_size": 24},
+  "risks": [
+    {"mode": "synthetic：批次标签丢失", "detection": "原始日志缺少批次字段", "stop_point": "归档前发现缺失即停止合并数据", "fallback": "保留已有日志，修正记录模板后重建该虚拟批次"},
+    {"mode": "synthetic：输入值越界", "detection": "plan_check 报告任一参数量程 violation", "stop_point": "运行虚拟台架前暂停该版本", "fallback": "回查案例授权范围，保留原版本；不直接夹紧为边界值"},
+    {"mode": "synthetic：参考链路失效", "detection": "参考对象日志字段不齐全", "stop_point": "不解释目标信号，也不填补参考结果", "fallback": "标记本次输出无效，检查虚拟记录链路并登记重跑理由"}
+  ],
+  "factors": [
+    {"name": "模拟剂量", "levels": [0, 1, 10]},
+    {"name": "读数延迟_min", "levels": [5, 10]}
+  ]
+}
